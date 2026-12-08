@@ -132,13 +132,15 @@ The technology stack has been selected for the MVP. The full reasoning, the syst
 | Backend | ASP.NET Core 8 Web API: a single project organised by feature, REST + Swagger |
 | Database | PostgreSQL (hosted on Neon) |
 | Data access | Entity Framework Core 8 + Npgsql |
-| Image storage | Cloudinary |
+| Image storage | Cloudinary (limited demo image set) |
 | Authentication | ASP.NET Core Identity + JWT (admin login for the MVP; visitors browse without an account) |
 | Customer contact | WhatsApp click-to-chat links, routed through the API to count enquiries |
-| Hosting | Azure Static Web Apps (frontend) + Azure App Service (API) |
-| CI/CD | GitHub Actions |
+| Hosting | Cloudflare Pages (frontend) + Render web service in Docker (API) |
+| CI/CD | GitHub Actions for build and tests; automatic deploys from GitHub by Cloudflare Pages and Render |
 
 Deliberately left out of the MVP: online payments, delivery integration and a native mobile app.
+
+> **Demo-only MVP:** this project is a hackathon demonstration and pilot, not a commercial production service. The API host sleeps after a period of inactivity, so the first request after a quiet period can take up to about a minute.
 
 ---
 
