@@ -30,7 +30,12 @@
 | **Needed for MVP?** | Yes |
 | **Later** | Install-to-home-screen (PWA) support, server-side rendering for better Google visibility, a Flutter app only if users ask for one |
 
-**Arabic/English:** use a translation library (ngx-translate) from day one, even if only key screens are translated at first. Adding Arabic support later is much harder than starting with it.
+**Language scope:** the MVP is **English-first**, with **Arabic translation and right-to-left (RTL) foundations established from the beginning**:
+- all user-facing text goes through ngx-translate (`assets/i18n/en.json`, `assets/i18n/ar.json`); no hard-coded strings;
+- a language switch sets `lang` and `dir="rtl"` on the page, and layouts use direction-neutral CSS (logical properties such as `margin-inline-start`) so screens mirror correctly;
+- business and product content can store Arabic text alongside English.
+
+Key public screens are translated first. **Full Arabic coverage of every screen can be completed within the MVP if time allows**; otherwise it continues straight after.
 
 ## 2. Backend: ASP.NET Core 8 Web API (single project, REST)
 
@@ -99,16 +104,61 @@
 
 | Part | Service | How it deploys |
 |---|---|---|
-| Frontend | **Cloudflare Pages** | Connected to the GitHub repo; builds the Angular app and deploys on every push to `main`. Served at a `*.pages.dev` address. |
-| API | **Render** (web service, Docker) | Connected to the GitHub repo; builds `backend/Dockerfile` and deploys on every push to `main`. Served at a `*.onrender.com` address. |
-| Database | **Neon** | Managed; schema changes applied with EF Core migrations. |
+| Frontend | **Cloudflare Pages** | Deployed by GitHub Actions (Direct Upload with Wrangler). Served at a `*.pages.dev` address. |
+| API | **Render** web service (Docker), **subject to compatibility testing** (see below) | Deployed by GitHub Actions, which triggers a Render deploy hook; Render builds `backend/Dockerfile`. Served at a `*.onrender.com` address. |
+| Database | **Neon** PostgreSQL | Managed; schema changes applied by GitHub Actions with EF Core migrations. |
 | Images | **Cloudinary** | Managed; accessed through the API. |
-| Continuous integration | **GitHub Actions** | Builds and tests the API and the Angular app on every push and pull request. Deployment itself is handled by Cloudflare Pages and Render. |
+| CI/CD | **GitHub Actions** | Builds and tests on every push and pull request; deploys on every push to `main` once tests pass. |
+
+### Deployment pipeline (GitHub Actions)
+
+Two workflows in `.github/workflows/`:
+
+**`ci.yml`** (every push and pull request)
+1. Backend: `dotnet restore`, `dotnet build`, `dotnet test`.
+2. Frontend: `npm ci`, `npm run build`, lint.
+
+**`deploy.yml`** (push to `main`, runs only after `ci.yml` succeeds)
+1. **Database:** apply EF Core migrations to Neon (`dotnet ef database update`, or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast.
+2. **API:** call the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render then pulls the commit and builds the Docker image. Auto-deploy in Render is switched off so only tested commits are deployed.
+3. **Frontend:** build Angular in production mode and publish with `npx wrangler pages deploy dist/<project>/browser --project-name=<pages-project>`.
+4. **Smoke test:** call `GET /health` on the API (allowing for wake-up time) and load the frontend URL.
+
+**GitHub Actions secrets required:**
+
+| Secret | Used for |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Wrangler deploy to Cloudflare Pages (token limited to Pages edit permission) |
+| `CLOUDFLARE_ACCOUNT_ID` | Wrangler deploy target |
+| `RENDER_DEPLOY_HOOK_URL` | Triggering the API deployment |
+| `NEON_CONNECTION_STRING` | Applying EF Core migrations |
+
+**Render environment variables** (set in the Render dashboard, never in the repo): database connection string, Cloudinary credentials, JWT signing key, allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`.
+
+### One-time setup steps
+
+1. **Neon:** create a project and database; copy the pooled connection string.
+2. **Cloudinary:** create an account; note the cloud name, API key and API secret.
+3. **Render:** create a web service from this repository using Docker (root `backend/`), turn off auto-deploy, add the environment variables above, and copy the deploy hook URL.
+4. **Cloudflare:** create a Pages project for Direct Upload; create an API token with Pages edit permission; note the account ID.
+5. **GitHub:** add the four secrets above under *Settings → Secrets and variables → Actions*.
+6. Push to `main` and check that both workflows pass and the smoke test succeeds.
+
+### Render compatibility testing
+
+Render is the selected API host **subject to a compatibility test on day 1 of development**, using a minimal API that only exposes `/health` and reads one row from Neon. The test passes when:
+
+- the Docker image builds on Render and the API listens on the port Render provides (the `PORT` environment variable, mapped through `ASPNETCORE_HTTP_PORTS` or `ASPNETCORE_URLS`);
+- the API connects to Neon over SSL using the pooled connection string;
+- the Cloudflare Pages frontend can call the API (CORS and HTTPS);
+- start-up after sleep (cold start) is measured and is acceptable for a demo (target: under about a minute, with the frontend's wake-up message covering the wait);
+- the API runs within the instance's memory and CPU without crashing.
+
+If any check fails and cannot be fixed quickly, switch to the API fallback in the table below.
 
 **Cloudflare Pages notes:**
-- Build command `npm run build` in `frontend/`; output folder `dist/<project>/browser`.
-- Angular routes work without extra configuration: when the project has no top-level `404.html`, Pages serves `index.html` for unknown paths (single-page application mode).
-- The API address is set per environment in the Angular build.
+- Angular routes work without extra configuration: when the deployment has no top-level `404.html`, Pages serves `index.html` for unknown paths (single-page application mode).
+- The API address is set per environment in the Angular build (`environment.prod.ts`).
 
 **Render notes (important for the demo):**
 - **Sleep after inactivity:** the API instance stops after **15 minutes without traffic**, and the next request can take **up to about a minute** while it starts again.
@@ -122,7 +172,7 @@
 3. Public pages cache category and business lists in the browser for a short time, so repeat navigation does not wait on the API.
 4. CORS on the API allows only the Cloudflare Pages address (and `localhost` in development).
 
-**Secrets:** the repository is public, so connection strings and API keys are **never committed**. They are stored as **environment variables in Render** (and as GitHub Actions secrets where needed), and in .NET user-secrets on the development machine.
+**Secrets:** the repository is public, so connection strings and API keys are **never committed**. They are stored as **environment variables in Render**, as **GitHub Actions secrets**, and in .NET user-secrets on the development machine.
 
 ### Fallback options
 
@@ -169,12 +219,11 @@
 |---|---|
 | Business profiles with area and service-area note | Owners editing their own profiles |
 | Product showcase with photos | Customer reviews and ratings |
-| Browse and filter by category and area; text search | Arabic for every screen (the setup from day one is in the MVP) |
+| Browse and filter by category and area; text search | Full Arabic coverage of every screen, if not completed within the MVP |
 | WhatsApp contact button that records clicks | Map view |
 | Admin login and admin screens | Links to events and visitor experiences (e.g. Liwa Festival guides) |
 | Enquiry-click dashboard to show impact | Install-to-home-screen, Flutter app |
-| Phone-friendly English site, ready for Arabic | Payments or delivery integration (deliberately left out) |
-| | Production hosting with always-on API and custom domain |
+| Phone-friendly, English-first site with Arabic translation and RTL foundations (key screens in Arabic) | Payments or delivery integration (deliberately left out) |
 
 ---
 
@@ -182,7 +231,7 @@
 
 | Layer | Choice |
 |---|---|
-| Frontend | Angular + Angular Material + ngx-translate (EN/AR ready) |
+| Frontend | Angular + Angular Material + ngx-translate (English-first, Arabic translation and RTL foundations from day one) |
 | Backend | ASP.NET Core 8 Web API, single project organised by feature, REST + Swagger, packaged with Docker |
 | Database | PostgreSQL on Neon |
 | Data access | EF Core 8 + Npgsql (code-first migrations, connection retry) |
@@ -190,8 +239,8 @@
 | Login | ASP.NET Core Identity + JWT (Admin role; BusinessOwner role later) |
 | Customer contact | WhatsApp click-to-chat, routed through the API to record clicks |
 | Frontend hosting | Cloudflare Pages |
-| API hosting | Render web service (Docker) |
-| CI/CD | GitHub Actions for build and tests; automatic deploys from GitHub by Cloudflare Pages and Render |
+| API hosting | Render web service (Docker), subject to compatibility testing |
+| CI/CD | GitHub Actions: build and test, apply migrations, deploy the API (Render deploy hook) and the frontend (Wrangler) |
 | Design | Excalidraw → Figma |
 | Testing | xUnit, Swagger/Bruno, Lighthouse, testing sessions with real users |
 
@@ -224,9 +273,14 @@
    │ (Neon)        │     │ demo images     │   │ wa.me chat   │
    └───────────────┘     └─────────────────┘   └──────────────┘
 
-   GitHub repo ──► GitHub Actions (build + test)
-              ├──► Cloudflare Pages (auto-deploy frontend)
-              └──► Render (auto-deploy API container)
+   ┌─────────────┐    ┌──────────────────────────────────────────────┐
+   │ GitHub repo │──► │ GitHub Actions                               │
+   │ push → main │    │ ci.yml:     build + test (API and Angular)   │
+   └─────────────┘    │ deploy.yml: 1. EF Core migrations ──► Neon   │
+                      │             2. deploy hook ──► Render (API)  │
+                      │             3. wrangler ──► Cloudflare Pages │
+                      │             4. smoke test /health + site     │
+                      └──────────────────────────────────────────────┘
 ```
 
 ---
@@ -239,7 +293,8 @@ aldhafra-connect/
 ├── LICENSE                         # consider MIT
 ├── .gitignore                      # .NET + Node/Angular
 ├── .github/workflows/
-│   └── ci.yml                      # build + test API and Angular
+│   ├── ci.yml                      # build + test API and Angular
+│   └── deploy.yml                  # migrations, Render deploy hook, Pages deploy
 ├── docs/
 │   ├── architecture.md
 │   ├── research/                   # interview notes (anonymised)

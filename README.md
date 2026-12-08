@@ -128,15 +128,15 @@ The technology stack has been selected for the MVP. The full reasoning, the syst
 
 | Layer | Choice |
 |---|---|
-| Frontend | Angular + Angular Material, mobile-first, ready for English and Arabic (ngx-translate) |
+| Frontend | Angular + Angular Material, mobile-first; English-first with Arabic translation and RTL foundations from day one (ngx-translate) |
 | Backend | ASP.NET Core 8 Web API: a single project organised by feature, REST + Swagger |
 | Database | PostgreSQL (hosted on Neon) |
 | Data access | Entity Framework Core 8 + Npgsql |
 | Image storage | Cloudinary (limited demo image set) |
 | Authentication | ASP.NET Core Identity + JWT (admin login for the MVP; visitors browse without an account) |
 | Customer contact | WhatsApp click-to-chat links, routed through the API to count enquiries |
-| Hosting | Cloudflare Pages (frontend) + Render web service in Docker (API) |
-| CI/CD | GitHub Actions for build and tests; automatic deploys from GitHub by Cloudflare Pages and Render |
+| Hosting | Cloudflare Pages (frontend) + Render web service in Docker (API, subject to compatibility testing) |
+| CI/CD | GitHub Actions: build, test and deploy (Render deploy hook for the API, Wrangler for Cloudflare Pages) |
 
 Deliberately left out of the MVP: online payments, delivery integration and a native mobile app.
 
