@@ -16,7 +16,7 @@
 3. [Proposed Solution](#proposed-solution)
 4. [Project Objectives](#project-objectives)
 5. [Planned Features](#planned-features)
-6. [Proposed Technology Stack (Tentative)](#proposed-technology-stack-tentative)
+6. [Technology Stack](#technology-stack)
 7. [Target Users and Beneficiaries](#target-users-and-beneficiaries)
 8. [Current Project Status](#current-project-status)
 9. [Future Development Plans](#future-development-plans)
@@ -122,19 +122,23 @@ This statement is an early finding and will be refined through further research 
 
 ---
 
-## Proposed Technology Stack (Tentative)
+## Technology Stack
 
-> ⚠️ **These choices are not final.** They are initial options based on the developer's existing experience and will be confirmed once the MVP scope is agreed.
+The technology stack has been selected for the MVP. The full reasoning, the system architecture diagram and the planned folder structure are in **[docs/architecture.md](docs/architecture.md)**.
 
-| Layer | Option being considered | Notes |
-|---|---|---|
-| Backend API | .NET 8 (ASP.NET Core Web API) | Alternative: Python |
-| Frontend (web) | Angular | Responsive, works well on mobile browsers |
-| Mobile (optional) | Flutter | Only if a native app turns out to be needed; a mobile-friendly website may be enough |
-| Database | PostgreSQL | Alternative: MongoDB |
-| Image storage | Cloud object storage (to be decided) | For product and business photos |
-| Hosting | To be decided | Cloud options, including Azure, are being evaluated |
-| Customer contact | WhatsApp click-to-chat links | No messaging integration planned for the MVP |
+| Layer | Choice |
+|---|---|
+| Frontend | Angular + Angular Material, mobile-first, ready for English and Arabic (ngx-translate) |
+| Backend | ASP.NET Core 8 Web API: a single project organised by feature, REST + Swagger |
+| Database | PostgreSQL (hosted on Neon) |
+| Data access | Entity Framework Core 8 + Npgsql |
+| Image storage | Cloudinary |
+| Authentication | ASP.NET Core Identity + JWT (admin login for the MVP; visitors browse without an account) |
+| Customer contact | WhatsApp click-to-chat links, routed through the API to count enquiries |
+| Hosting | Azure Static Web Apps (frontend) + Azure App Service (API) |
+| CI/CD | GitHub Actions |
+
+Deliberately left out of the MVP: online payments, delivery integration and a native mobile app.
 
 ---
 
@@ -164,10 +168,11 @@ This statement is an early finding and will be refined through further research 
 | ✅ Done | Conducted and recorded three business interviews |
 | ✅ Done | Drafted emerging themes and an initial problem statement |
 | ✅ Done | Chose the project name and created this repository |
-| 🔄 In progress | Project documentation (this README) |
+| ✅ Done | Project documentation (this README) |
+| ✅ Done | Technical architecture and technology stack ([docs/architecture.md](docs/architecture.md)) |
 | ⏳ Pending | More interviews to validate the problem |
 | ⏳ Pending | Final problem statement and MVP scope |
-| ⏳ Pending | UI design and application architecture |
+| ⏳ Pending | UI design (wireframes) |
 | ⏳ Pending | MVP development |
 | ⏳ Pending | Testing with local businesses and potential customers |
 | ⏳ Pending | Measuring outcomes and preparing the final demo |
@@ -189,7 +194,7 @@ This statement is an early finding and will be refined through further research 
 ### Phase 2: Scoping and design
 - Decide the smallest useful MVP.
 - Create wireframes for the business profile, discovery and contact flows.
-- Confirm the technology stack and application architecture.
+- ~~Confirm the technology stack and application architecture.~~ Done: see [docs/architecture.md](docs/architecture.md).
 
 ### Phase 3: MVP development
 - Build the core features: business profiles, product showcase, discovery and WhatsApp contact.

@@ -1,10 +1,10 @@
 # Al Dhafra Connect: Technical Architecture
 
 **Project:** Al Dhafra Connect (Tatweer Hackathon – Al Dhafra, Community track)
-**Document status:** Recommended architecture for the MVP, pending final confirmation
+**Document status:** Selected architecture for the MVP
 **Last updated:** 8 December 2026
 
-> No application code has been written yet. This document records the recommended technology choices before development begins.
+> No application code has been written yet. This document records the technology choices selected before development begins.
 
 ---
 
