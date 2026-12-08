@@ -24,18 +24,20 @@
 
 | | |
 |---|---|
-| **Why** | Strong existing experience with Angular. Angular Material provides ready-made components that work well on phones and **support right-to-left (RTL) layout for Arabic**. |
+| **Why** | Strong existing experience with Angular. Angular Material provides ready-made components that work well on phones and **can render right-to-left (RTL) for Arabic once the text direction is set explicitly** (see Language scope). |
 | **Approach** | A responsive website rather than a native app, so there is nothing to install. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
 | **Later** | Install-to-home-screen (PWA) support, server-side rendering for better Google visibility, a Flutter app only if users ask for one |
 
-**Language scope:** the MVP is **English-first**, with **Arabic translation and right-to-left (RTL) foundations established from the beginning**:
-- all user-facing text goes through ngx-translate (`assets/i18n/en.json`, `assets/i18n/ar.json`); no hard-coded strings;
-- a language switch sets `lang` and `dir="rtl"` on the page, and layouts use direction-neutral CSS (logical properties such as `margin-inline-start`) so screens mirror correctly;
-- business and product content can store Arabic text alongside English.
+**Language scope:**
+- **MVP:** the interface is **English-first**. **ngx-translate and RTL foundations are established from day one**, so Arabic can be added without reworking screens.
+- **Stretch goal:** full Arabic translation across every screen.
 
-Key public screens are translated first. **Full Arabic coverage of every screen can be completed within the MVP if time allows**; otherwise it continues straight after.
+Foundations included in the MVP:
+- all user-facing text goes through ngx-translate (`assets/i18n/en.json`, with `ar.json` prepared); no hard-coded strings;
+- **RTL directionality is implemented explicitly; it does not happen automatically.** A language switch sets `lang` and `dir="rtl"` on the document root and provides the direction to Angular Material through the CDK `Directionality`/`dir` attribute; layouts use direction-neutral CSS (logical properties such as `margin-inline-start`) and directional icons are mirrored where needed;
+- business and product content can store Arabic text alongside English.
 
 ## 2. Backend: ASP.NET Core 8 Web API (single project, REST)
 
@@ -43,20 +45,22 @@ Key public screens are translated first. **Full Arabic coverage of every screen 
 |---|---|
 | **Why** | The developer's strongest skill. Fast, well documented, and generates Swagger documentation automatically. |
 | **Structure** | **One project organised by feature** (`Features/Businesses`, `Features/Products`, …). It can be split into more projects later if it grows. |
-| **API style** | REST + JSON with an OpenAPI/Swagger page. Public endpoints need no login to read; admin and owner endpoints are protected. |
+| **API style** | REST + JSON with an OpenAPI/Swagger page. Public endpoints need no login to read; admin endpoints are protected. |
 | **Packaging** | A **Dockerfile** in `backend/`, because the API host (Render) runs .NET applications as Docker containers. |
 | **Statelessness** | The API stores nothing on its own disk. Data goes to PostgreSQL and images go to Cloudinary, because the host's file system is reset on every restart. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
 
-**Measuring community benefit:** the WhatsApp button goes through the API first (for example `GET /api/go/whatsapp/{businessId}`). The API records the click and then forwards the visitor to WhatsApp. This gives **real numbers on customer enquiries per business**.
+**Measuring community benefit:** the WhatsApp button goes through the API first (for example `GET /api/go/whatsapp/{businessId}`). The API records the click and then forwards the visitor to WhatsApp. This gives a count of **WhatsApp contact clicks** (potential customer contacts) per business.
+
+> A click shows that a visitor opened WhatsApp for that business. It does **not** prove that a message was sent, an enquiry was made or a sale occurred. Where outcomes are reported, click counts are combined with feedback from the participating business owners.
 
 ## 3. Database: PostgreSQL on Neon
 
 | | |
 |---|---|
 | **Why** | Familiar and dependable. Its built-in text search is enough for search. Neon is managed Postgres that needs no server maintenance. |
-| **Plan limits to design for** | 1 GB storage per project and a monthly compute-hours allowance (check Neon's current limits). Ample for a pilot with a few dozen businesses, because images are stored in Cloudinary, not in the database. |
+| **Plan limits (verify before deployment)** | At the time of writing, Neon documents a storage limit per project (about 1 GB) and a monthly compute-hours allowance. These figures can change and are not guaranteed; check Neon's current documentation before deploying. The pilot's data is small because images are stored in Cloudinary, not in the database. |
 | **Scale to zero** | The database compute suspends after about 5 minutes without queries and resumes on the next query, which adds a short delay. Enable Npgsql/EF Core **connection retry** (`EnableRetryOnFailure`) and use Neon's **pooled connection string**. |
 | **Local development** | Postgres in Docker, or a normal local install |
 | **Complexity** | Low |
@@ -64,10 +68,10 @@ Key public screens are translated first. **Full Arabic coverage of every screen 
 
 **Main tables for the MVP:**
 - `Category`
-- `Business`: name, short URL name, category, description, **town/area**, **service-area / delivery note**, WhatsApp number, Instagram, published yes/no, owner
+- `Business`: name, short URL name, category, description, **town/area**, **service-area / delivery note**, WhatsApp number, Instagram, published yes/no, **owner consent recorded (date)**
 - `Product`: name, description, optional "price from", customisable yes/no
 - `Image`
-- `EnquiryClick`: business, product, time, where the visitor came from
+- `WhatsAppClick`: business, product, time, where the visitor came from
 
 **Privacy:** many businesses are home-based. Store the **town or area** (Ruwais, Ghayathi, Mirfa, Liwa, Madinat Zayed…), **not an exact home address**, unless the owner chooses to share it. Publish a business only with the owner's consent.
 
@@ -85,7 +89,7 @@ Key public screens are translated first. **Full Arabic coverage of every screen 
 |---|---|
 | **Why** | Product photos are central to the platform. Cloudinary **automatically resizes, compresses and serves images quickly**, which keeps the site fast on phones. |
 | **Flow** | A photo is uploaded, the API checks the file type and size and sends it to Cloudinary, and only the image link is stored in Postgres. |
-| **Usage policy** | A **limited set of demo images**: a few photos per pilot business, resized on upload (for example max 1600 px wide), with deliveries using automatic format and quality (`f_auto,q_auto`) at fixed sizes, so the monthly usage allowance is not exceeded. |
+| **Usage policy** | A **limited set of demo images**: a few photos per pilot business, resized on upload (for example max 1600 px wide), with deliveries using automatic format and quality (`f_auto,q_auto`) at fixed sizes, to keep usage well within the account's monthly limits (verify current limits before deployment). |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
 
@@ -94,11 +98,11 @@ Key public screens are translated first. **Full Arabic coverage of every screen 
 | | |
 |---|---|
 | **Visitors and residents** | **No login.** Browsing has no barriers. |
-| **MVP** | **The admin adds businesses on their behalf**, with their consent. This suits a small pilot group who mainly use WhatsApp. |
-| **Roles** | `Admin` and `BusinessOwner` roles set up from the start. Owner self-service editing is a stretch goal. |
+| **MVP** | **Admin login and the `Admin` role only.** The admin adds and manages business profiles **with each business owner's consent**. This suits a small pilot group who mainly use WhatsApp. |
+| **Deferred** | `BusinessOwner` role, business-owner login and all self-service features (owners editing their own profiles). |
 | **Complexity** | Medium |
 | **Needed for MVP?** | Admin login only |
-| **Later** | Owners editing their own profiles, phone/WhatsApp code login, reviews from verified customers |
+| **Later** | Business-owner login and self-service editing, phone/WhatsApp code login, reviews from verified customers |
 
 ## 7. Hosting and deployment
 
@@ -121,7 +125,7 @@ Two workflows in `.github/workflows/`:
 **`deploy.yml`** (push to `main`, runs only after `ci.yml` succeeds)
 1. **Database:** apply EF Core migrations to Neon (`dotnet ef database update`, or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast.
 2. **API:** call the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render then pulls the commit and builds the Docker image. Auto-deploy in Render is switched off so only tested commits are deployed.
-3. **Frontend:** build Angular in production mode and publish with `npx wrangler pages deploy dist/<project>/browser --project-name=<pages-project>`.
+3. **Frontend:** build Angular in production mode and publish with `npx wrangler pages deploy <build-output-dir> --project-name=<pages-project>`. **The build output directory must be confirmed from the actual Angular project configuration** (`outputPath` in `angular.json`); with the current Angular application builder it is typically `dist/<project-name>/browser`, but this must not be assumed.
 4. **Smoke test:** call `GET /health` on the API (allowing for wake-up time) and load the frontend URL.
 
 **GitHub Actions secrets required:**
@@ -134,6 +138,8 @@ Two workflows in `.github/workflows/`:
 | `NEON_CONNECTION_STRING` | Applying EF Core migrations |
 
 **Render environment variables** (set in the Render dashboard, never in the repo): database connection string, Cloudinary credentials, JWT signing key, allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`.
+
+**API port:** the ASP.NET Core API **must listen on the port provided by Render** through the `PORT` environment variable, on all interfaces (`0.0.0.0`). Configure Kestrel from `PORT` (for example `ASPNETCORE_HTTP_PORTS=$PORT` in the container start command) rather than relying on the .NET default port.
 
 ### One-time setup steps
 
@@ -162,7 +168,8 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 
 **Render notes (important for the demo):**
 - **Sleep after inactivity:** the API instance stops after **15 minutes without traffic**, and the next request can take **up to about a minute** while it starts again.
-- **Monthly instance-hours allowance:** about 750 hours per workspace per month, which is enough for **one** always-reachable service. Do not run extra services in the same workspace, and do not keep the API awake 24/7 with automated pings.
+- **Monthly instance-hours allowance:** about 750 hours per workspace per month at the time of writing, which is enough for **one** always-reachable service. Do not run extra services in the same workspace, and do not keep the API awake 24/7 with automated pings.
+- **Other workspace usage limits:** instance hours are not the only limit. **Outbound bandwidth, build minutes and other workspace usage must be monitored** in the Render dashboard, because usage beyond what the workspace plan includes may result in additional charges. The instance-hour allowance alone does not guarantee that no charges apply. Keep responses small (images are served by Cloudinary, not the API) and check usage regularly during development and the pilot.
 - **Ephemeral file system:** anything written to disk is lost on restart. Nothing is stored locally (see section 2).
 - **Possible restarts at any time:** the API must start cleanly and quickly.
 
@@ -197,7 +204,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 3. Business profile with products and the WhatsApp button
 4. Admin login
 5. Admin: add/edit businesses and products
-6. Admin: dashboard showing enquiry clicks
+6. Admin: dashboard showing WhatsApp contact clicks
 
 ## 9. Development and testing tools
 
@@ -217,13 +224,13 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 
 | MVP (build now) | Later |
 |---|---|
-| Business profiles with area and service-area note | Owners editing their own profiles |
+| Business profiles with area and service-area note (added by the admin with owner consent) | Business-owner login and self-service editing |
 | Product showcase with photos | Customer reviews and ratings |
-| Browse and filter by category and area; text search | Full Arabic coverage of every screen, if not completed within the MVP |
+| Browse and filter by category and area; text search | Full Arabic translation across every screen (stretch goal) |
 | WhatsApp contact button that records clicks | Map view |
-| Admin login and admin screens | Links to events and visitor experiences (e.g. Liwa Festival guides) |
-| Enquiry-click dashboard to show impact | Install-to-home-screen, Flutter app |
-| Phone-friendly, English-first site with Arabic translation and RTL foundations (key screens in Arabic) | Payments or delivery integration (deliberately left out) |
+| Admin login (Admin role only) and admin screens | Links to events and visitor experiences (e.g. Liwa Festival guides) |
+| Dashboard of WhatsApp contact clicks (potential customer contacts) | Install-to-home-screen, Flutter app |
+| Phone-friendly, English-first site with ngx-translate and explicit RTL foundations | Payments or delivery integration (deliberately left out) |
 
 ---
 
@@ -231,13 +238,13 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 
 | Layer | Choice |
 |---|---|
-| Frontend | Angular + Angular Material + ngx-translate (English-first, Arabic translation and RTL foundations from day one) |
+| Frontend | Angular + Angular Material + ngx-translate (English-first; translation and RTL foundations from day one; full Arabic translation is a stretch goal) |
 | Backend | ASP.NET Core 8 Web API, single project organised by feature, REST + Swagger, packaged with Docker |
 | Database | PostgreSQL on Neon |
 | Data access | EF Core 8 + Npgsql (code-first migrations, connection retry) |
 | Images | Cloudinary (limited demo image set) |
-| Login | ASP.NET Core Identity + JWT (Admin role; BusinessOwner role later) |
-| Customer contact | WhatsApp click-to-chat, routed through the API to record clicks |
+| Login | ASP.NET Core Identity + JWT (Admin login and Admin role only for the MVP; business-owner login deferred) |
+| Customer contact | WhatsApp click-to-chat, routed through the API to record WhatsApp contact clicks |
 | Frontend hosting | Cloudflare Pages |
 | API hosting | Render web service (Docker), subject to compatibility testing |
 | CI/CD | GitHub Actions: build and test, apply migrations, deploy the API (Render deploy hook) and the frontend (Wrangler) |
@@ -263,7 +270,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
    ┌─────────────────────────────────────────────────────────┐
    │  ASP.NET Core 8 Web API  (Render · Docker · *.onrender) │
    │  Businesses · Products · Categories · Auth (JWT)        │
-   │  Enquiries: /go/whatsapp/{id} → log click → redirect    │
+   │  Contact clicks: /go/whatsapp/{id} → log → redirect     │
    │  Sleeps after 15 min idle; wakes on next request        │
    └───────┬──────────────────────┬──────────────────┬───────┘
            │ EF Core              │ Upload SDK       │ 302 redirect
@@ -309,7 +316,7 @@ aldhafra-connect/
 │   │   │   ├── Businesses/         # endpoints, DTOs, service
 │   │   │   ├── Products/
 │   │   │   ├── Categories/
-│   │   │   ├── Enquiries/          # WhatsApp click tracking + stats
+│   │   │   ├── ContactClicks/      # WhatsApp contact-click tracking + stats
 │   │   │   ├── Health/             # /health for warm-up checks
 │   │   │   └── Auth/
 │   │   ├── Data/
@@ -340,4 +347,4 @@ aldhafra-connect/
 ## Open points
 
 1. **The MVP scope is not final.** Further business interviews are planned. This architecture can absorb small changes in scope (for example adding reviews or event links).
-2. **Hosting plan limits** (Render instance hours and sleep behaviour, Neon storage and compute, Cloudinary monthly usage, Cloudflare Pages builds) should be re-checked against each provider's current documentation before the demo.
+2. **Provider limits must be verified before deployment.** The limits mentioned in this document (Render instance hours, sleep behaviour, bandwidth and other workspace usage; Neon storage and compute; Cloudinary monthly usage; Cloudflare Pages builds) reflect each provider's documentation at the time of writing. They are **not guaranteed or permanent** and can change. Check each provider's current documentation and account usage pages before deploying and again before the demo.
