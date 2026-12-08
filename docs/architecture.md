@@ -46,11 +46,13 @@ Foundations included in the MVP:
 | **Why** | The developer's strongest skill. Fast, well documented, with built-in OpenAPI document generation. |
 | **Platform version** | **.NET 10 (LTS)**, supported until November 2028. Projects target `net10.0`, and a `global.json` in `backend/` pins the .NET 10 SDK so local builds, CI and Docker use the same version. (.NET 8 reached end of support in November 2026.) |
 | **Structure** | **One project organised by feature** (`Features/Businesses`, `Features/Products`, …). It can be split into more projects later if it grows. |
-| **API style** | REST + JSON. OpenAPI document generated with `Microsoft.AspNetCore.OpenApi`, browsed through a Swagger UI page in development. Public endpoints need no login to read; admin endpoints are protected. |
-| **Packaging** | A multi-stage **Dockerfile** in `backend/`: build with `mcr.microsoft.com/dotnet/sdk:10.0`, run with `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Render) runs .NET applications as containers. |
+| **API style** | REST + JSON. The OpenAPI document is generated with `Microsoft.AspNetCore.OpenApi` (see the Swagger UI note below). Public endpoints need no login to read; admin endpoints are protected. |
+| **Packaging** | A multi-stage **Dockerfile** in `backend/`. Build image: `mcr.microsoft.com/dotnet/sdk:10.0`. Runtime image: `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Render) runs .NET applications as containers. |
 | **Statelessness** | The API stores nothing on its own disk. Data goes to PostgreSQL and images go to Cloudinary, because the host's file system is reset on every restart. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
+
+**Swagger UI:** generating an OpenAPI document with `Microsoft.AspNetCore.OpenApi` (`app.MapOpenApi()`, served at `/openapi/v1.json`) does **not** by itself provide an interactive Swagger page. For an interactive page, the implementation plan adds the `Swashbuckle.AspNetCore.SwaggerUI` package and configures it to read the generated document, for example `app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"))`, enabled in the Development environment only. OpenAPI generation itself stays with `Microsoft.AspNetCore.OpenApi`.
 
 **Measuring community benefit:** the WhatsApp button goes through the API first (for example `GET /api/go/whatsapp/{businessId}`). The API records the click and then forwards the visitor to WhatsApp. This gives a count of **WhatsApp contact clicks** (potential customer contacts) per business.
 
@@ -135,7 +137,7 @@ A **single workflow**, `.github/workflows/ci-cd.yml`, with separate jobs. The de
 | `migrate-db` | Push to `main` only | `build-test` | Applies EF Core migrations to Neon (`dotnet ef database update` or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast. |
 | `deploy-api` | Push to `main` only | `migrate-db` | Calls the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render pulls the commit and builds the Docker image. Auto-deploy in Render is switched off, so only tested commits are deployed. |
 | `deploy-frontend` | Push to `main` only | `build-test` | Downloads the build artifact and publishes it with `npx wrangler pages deploy <build-output-dir> --project-name=<pages-project>`. |
-| `smoke-test` | Push to `main` only | `deploy-api`, `deploy-frontend` | Calls `GET /health` on the API (with retries to allow for Render's build and wake-up time) and loads the frontend URL. |
+| `smoke-test` | Push to `main` only | `deploy-api`, `deploy-frontend` | Checks that (1) `GET /health` on the API returns a successful (2xx) response, and (2) the frontend URL returns a successful response and serves the Angular application (the returned HTML contains the app's root element, for example `<app-root>`). The API check retries to allow for Render's build and cold-start (wake-up) time. |
 
 Implementation details:
 - Deploy jobs use the condition `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, so pull requests only run `build-test`.
@@ -143,6 +145,11 @@ Implementation details:
 - A `concurrency` group (for example `deploy-main`, with `cancel-in-progress: false`) prevents two deployments from overlapping.
 - Deployment secrets are attached to a GitHub **environment** (for example `production`) used only by the deploy jobs.
 - A separate `workflow_run`-triggered workflow is not used, because a single workflow with `needs:` makes the order visible in one file and in one run.
+
+**Migration safety (kept simple):**
+- Migrations run **before** the new API version is deployed, so for a short time the currently deployed API runs against the new schema. Migrations should therefore be **backward-compatible with the currently deployed API wherever possible**: prefer adding new tables or nullable/defaulted columns; avoid renaming or dropping columns the running API still uses (do that in a later deployment, once no code uses them).
+- Every migration is **tested before it is applied to Neon**: applied to the local PostgreSQL database first, with the API run and checked against it, and its generated SQL reviewed (`dotnet ef migrations script`).
+- No further migration tooling is introduced; for a small hackathon MVP these two rules are enough.
 
 **The Angular build output directory must be confirmed from the actual Angular project configuration** (`outputPath` in `angular.json`); with the current Angular application builder it is typically `dist/<project-name>/browser`, but this must not be assumed.
 
@@ -204,7 +211,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 | If this is unsuitable… | Fallback |
 |---|---|
 | **Render** (sleep delay unacceptable, or the service is unavailable) | Run the API on the development laptop during the demo and expose it with a **Cloudflare quick tunnel** (`cloudflared tunnel --url http://localhost:<port>`), pointing the frontend at the tunnel address. The database stays on Neon. |
-| **Cloudflare Pages** | **GitHub Pages** from this public repository, with a copy of `index.html` saved as `404.html` so Angular routes still work. |
+| **Cloudflare Pages** | **GitHub Pages** from this public repository is a *possible* fallback, **not a guaranteed drop-in replacement**. It needs its own configuration: a copy of `index.html` saved as `404.html` for Angular routes, and the correct base path (`--base-href`) if the site is served from a repository sub-path. Angular routing and the GitHub Pages deployment must be **tested separately before relying on it**. |
 | **Neon** (storage or compute allowance reached) | PostgreSQL in Docker on the development laptop, used together with the tunnel fallback above. EF Core migrations recreate the schema; a seed script reloads the demo data. |
 | **Cloudinary** (usage allowance reached) | Serve the small set of demo images as static files from the frontend deployment, and disable uploads for the rest of the demo. |
 
@@ -259,7 +266,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 | Layer | Choice |
 |---|---|
 | Frontend | Angular + Angular Material + ngx-translate (English-first; translation and RTL foundations from day one; full Arabic translation is a stretch goal) |
-| Backend | ASP.NET Core 10 Web API on .NET 10 LTS, single project organised by feature, REST + OpenAPI/Swagger UI, packaged with Docker (`sdk:10.0` / `aspnet:10.0` images) |
+| Backend | ASP.NET Core 10 Web API on .NET 10 LTS, single project organised by feature, REST + OpenAPI (`Microsoft.AspNetCore.OpenApi`) with Swagger UI (`Swashbuckle.AspNetCore.SwaggerUI`, development only), packaged with Docker (`mcr.microsoft.com/dotnet/sdk:10.0` build, `mcr.microsoft.com/dotnet/aspnet:10.0` runtime) |
 | Database | PostgreSQL on Neon |
 | Data access | EF Core 10 + Npgsql.EntityFrameworkCore.PostgreSQL 10.x (code-first migrations, connection retry, paired En/Ar text columns) |
 | Images | Cloudinary (limited demo image set) |
