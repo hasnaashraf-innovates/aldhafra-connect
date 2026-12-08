@@ -37,16 +37,17 @@
 Foundations included in the MVP:
 - all user-facing text goes through ngx-translate (`assets/i18n/en.json`, with `ar.json` prepared); no hard-coded strings;
 - **RTL directionality is implemented explicitly; it does not happen automatically.** A language switch sets `lang` and `dir="rtl"` on the document root and provides the direction to Angular Material through the CDK `Directionality`/`dir` attribute; layouts use direction-neutral CSS (logical properties such as `margin-inline-start`) and directional icons are mirrored where needed;
-- business and product content can store Arabic text alongside English.
+- business, product and category content has separate English and Arabic fields (see section 3), so Arabic content can be entered even before the interface is fully translated.
 
-## 2. Backend: ASP.NET Core 8 Web API (single project, REST)
+## 2. Backend: ASP.NET Core 10 Web API (single project, REST)
 
 | | |
 |---|---|
-| **Why** | The developer's strongest skill. Fast, well documented, and generates Swagger documentation automatically. |
+| **Why** | The developer's strongest skill. Fast, well documented, with built-in OpenAPI document generation. |
+| **Platform version** | **.NET 10 (LTS)**, supported until November 2028. Projects target `net10.0`, and a `global.json` in `backend/` pins the .NET 10 SDK so local builds, CI and Docker use the same version. (.NET 8 reached end of support in November 2026.) |
 | **Structure** | **One project organised by feature** (`Features/Businesses`, `Features/Products`, …). It can be split into more projects later if it grows. |
-| **API style** | REST + JSON with an OpenAPI/Swagger page. Public endpoints need no login to read; admin endpoints are protected. |
-| **Packaging** | A **Dockerfile** in `backend/`, because the API host (Render) runs .NET applications as Docker containers. |
+| **API style** | REST + JSON. OpenAPI document generated with `Microsoft.AspNetCore.OpenApi`, browsed through a Swagger UI page in development. Public endpoints need no login to read; admin endpoints are protected. |
+| **Packaging** | A multi-stage **Dockerfile** in `backend/`: build with `mcr.microsoft.com/dotnet/sdk:10.0`, run with `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Render) runs .NET applications as containers. |
 | **Statelessness** | The API stores nothing on its own disk. Data goes to PostgreSQL and images go to Cloudinary, because the host's file system is reset on every restart. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
@@ -67,19 +68,29 @@ Foundations included in the MVP:
 | **Needed for MVP?** | Yes |
 
 **Main tables for the MVP:**
-- `Category`
-- `Business`: name, short URL name, category, description, **town/area**, **service-area / delivery note**, WhatsApp number, Instagram, published yes/no, **owner consent recorded (date)**
-- `Product`: name, description, optional "price from", customisable yes/no
+- `Category`: `NameEn`, `NameAr`
+- `Business`: `NameEn`, `NameAr`, short URL name (slug), category, `DescriptionEn`, `DescriptionAr`, **town/area**, **service-area / delivery note** (`ServiceAreaEn`, `ServiceAreaAr`), WhatsApp number, Instagram, published yes/no, **consent** (`ConsentDate`, `ConsentMethod`, optional `ConsentNote`)
+- `Product`: `NameEn`, `NameAr`, `DescriptionEn`, `DescriptionAr`, optional "price from", customisable yes/no
 - `Image`
 - `WhatsAppClick`: business, product, time, where the visitor came from
 
+**Bilingual content (MVP structure):** localized text is stored in simple paired columns: `NameEn`/`NameAr` and `DescriptionEn`/`DescriptionAr` (plus `ServiceAreaEn`/`ServiceAreaAr` on `Business`). English fields are required; Arabic fields are optional. The API returns the text for the requested language (for example `?lang=ar` or the `Accept-Language` header) and **falls back to English when the Arabic field is empty**. A separate translations table is not needed for the MVP. Town/area values are a fixed seeded list with English and Arabic names.
+
+**Consent recording:** a business is published only after the owner's consent is recorded, with three simple fields:
+- `ConsentDate`: when consent was given;
+- `ConsentMethod`: how it was given: `WhatsApp`, `Written` (paper or email) or `InPerson`;
+- `ConsentNote` (optional, short): for example "WhatsApp message confirming photos and details may be published".
+
+No other consent-management features are planned for the MVP.
+
 **Privacy:** many businesses are home-based. Store the **town or area** (Ruwais, Ghayathi, Mirfa, Liwa, Madinat Zayed…), **not an exact home address**, unless the owner chooses to share it. Publish a business only with the owner's consent.
 
-## 4. Data access: Entity Framework Core 8 + Npgsql
+## 4. Data access: Entity Framework Core 10 + Npgsql
 
 | | |
 |---|---|
 | **Why** | Code-first migrations, very little boilerplate, familiar from .NET work. Dapper is not needed at this size. |
+| **Packages** | `Microsoft.EntityFrameworkCore` 10.x with the matching PostgreSQL provider `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x (latest 10.0.x patch), and the `dotnet-ef` tool 10.x for migrations. Provider and EF Core major versions are kept in step. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
 
@@ -112,21 +123,28 @@ Foundations included in the MVP:
 | API | **Render** web service (Docker), **subject to compatibility testing** (see below) | Deployed by GitHub Actions, which triggers a Render deploy hook; Render builds `backend/Dockerfile`. Served at a `*.onrender.com` address. |
 | Database | **Neon** PostgreSQL | Managed; schema changes applied by GitHub Actions with EF Core migrations. |
 | Images | **Cloudinary** | Managed; accessed through the API. |
-| CI/CD | **GitHub Actions** | Builds and tests on every push and pull request; deploys on every push to `main` once tests pass. |
+| CI/CD | **GitHub Actions** | One workflow: builds and tests on every push and pull request; deploys on pushes to `main` only after the build/test job succeeds. |
 
 ### Deployment pipeline (GitHub Actions)
 
-Two workflows in `.github/workflows/`:
+A **single workflow**, `.github/workflows/ci-cd.yml`, with separate jobs. The dependency between testing and deployment is **explicit**, using `needs:`; it is not assumed.
 
-**`ci.yml`** (every push and pull request)
-1. Backend: `dotnet restore`, `dotnet build`, `dotnet test`.
-2. Frontend: `npm ci`, `npm run build`, lint.
+| Job | Runs when | `needs` | What it does |
+|---|---|---|---|
+| `build-test` | Every push and pull request | – | Backend: `actions/setup-dotnet` with .NET 10 (from `global.json`), `dotnet restore`, `dotnet build`, `dotnet test`. Frontend: `npm ci`, lint, `npm run build`. Uploads the Angular build output as an artifact. |
+| `migrate-db` | Push to `main` only | `build-test` | Applies EF Core migrations to Neon (`dotnet ef database update` or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast. |
+| `deploy-api` | Push to `main` only | `migrate-db` | Calls the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render pulls the commit and builds the Docker image. Auto-deploy in Render is switched off, so only tested commits are deployed. |
+| `deploy-frontend` | Push to `main` only | `build-test` | Downloads the build artifact and publishes it with `npx wrangler pages deploy <build-output-dir> --project-name=<pages-project>`. |
+| `smoke-test` | Push to `main` only | `deploy-api`, `deploy-frontend` | Calls `GET /health` on the API (with retries to allow for Render's build and wake-up time) and loads the frontend URL. |
 
-**`deploy.yml`** (push to `main`, runs only after `ci.yml` succeeds)
-1. **Database:** apply EF Core migrations to Neon (`dotnet ef database update`, or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast.
-2. **API:** call the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render then pulls the commit and builds the Docker image. Auto-deploy in Render is switched off so only tested commits are deployed.
-3. **Frontend:** build Angular in production mode and publish with `npx wrangler pages deploy <build-output-dir> --project-name=<pages-project>`. **The build output directory must be confirmed from the actual Angular project configuration** (`outputPath` in `angular.json`); with the current Angular application builder it is typically `dist/<project-name>/browser`, but this must not be assumed.
-4. **Smoke test:** call `GET /health` on the API (allowing for wake-up time) and load the frontend URL.
+Implementation details:
+- Deploy jobs use the condition `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, so pull requests only run `build-test`.
+- Because every deploy job depends (directly or indirectly) on `build-test` through `needs:`, **a failed build or test stops all deployment jobs**.
+- A `concurrency` group (for example `deploy-main`, with `cancel-in-progress: false`) prevents two deployments from overlapping.
+- Deployment secrets are attached to a GitHub **environment** (for example `production`) used only by the deploy jobs.
+- A separate `workflow_run`-triggered workflow is not used, because a single workflow with `needs:` makes the order visible in one file and in one run.
+
+**The Angular build output directory must be confirmed from the actual Angular project configuration** (`outputPath` in `angular.json`); with the current Angular application builder it is typically `dist/<project-name>/browser`, but this must not be assumed.
 
 **GitHub Actions secrets required:**
 
@@ -147,8 +165,8 @@ Two workflows in `.github/workflows/`:
 2. **Cloudinary:** create an account; note the cloud name, API key and API secret.
 3. **Render:** create a web service from this repository using Docker (root `backend/`), turn off auto-deploy, add the environment variables above, and copy the deploy hook URL.
 4. **Cloudflare:** create a Pages project for Direct Upload; create an API token with Pages edit permission; note the account ID.
-5. **GitHub:** add the four secrets above under *Settings → Secrets and variables → Actions*.
-6. Push to `main` and check that both workflows pass and the smoke test succeeds.
+5. **GitHub:** create a `production` environment under *Settings → Environments* and add the four secrets above to it.
+6. Push to `main` and check that every job in the `ci-cd.yml` run passes, including the smoke test.
 
 ### Render compatibility testing
 
@@ -210,7 +228,9 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 
 | Tool | Purpose | Needed for MVP? |
 |---|---|---|
-| Visual Studio 2022 Community / VS Code | Writing code | Yes |
+| **.NET 10 SDK** (pinned in `global.json`) + `dotnet-ef` 10.x | Building, running and migrating the API | Yes |
+| **Visual Studio 2026** (Community edition) **or VS Code** with the C# Dev Kit extension | Writing code. Visual Studio 2026 is the Visual Studio version that officially supports .NET 10; Visual Studio 2022 is not used for this project. | Yes (one of the two) |
+| Node.js LTS + Angular CLI | Building and running the frontend | Yes |
 | Git + GitHub | Version control | Yes |
 | Swagger UI + Bruno | Testing the API | Yes |
 | Docker Desktop | Local Postgres and testing the API container | Optional |
@@ -239,15 +259,15 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 | Layer | Choice |
 |---|---|
 | Frontend | Angular + Angular Material + ngx-translate (English-first; translation and RTL foundations from day one; full Arabic translation is a stretch goal) |
-| Backend | ASP.NET Core 8 Web API, single project organised by feature, REST + Swagger, packaged with Docker |
+| Backend | ASP.NET Core 10 Web API on .NET 10 LTS, single project organised by feature, REST + OpenAPI/Swagger UI, packaged with Docker (`sdk:10.0` / `aspnet:10.0` images) |
 | Database | PostgreSQL on Neon |
-| Data access | EF Core 8 + Npgsql (code-first migrations, connection retry) |
+| Data access | EF Core 10 + Npgsql.EntityFrameworkCore.PostgreSQL 10.x (code-first migrations, connection retry, paired En/Ar text columns) |
 | Images | Cloudinary (limited demo image set) |
 | Login | ASP.NET Core Identity + JWT (Admin login and Admin role only for the MVP; business-owner login deferred) |
 | Customer contact | WhatsApp click-to-chat, routed through the API to record WhatsApp contact clicks |
 | Frontend hosting | Cloudflare Pages |
 | API hosting | Render web service (Docker), subject to compatibility testing |
-| CI/CD | GitHub Actions: build and test, apply migrations, deploy the API (Render deploy hook) and the frontend (Wrangler) |
+| CI/CD | GitHub Actions, single `ci-cd.yml` workflow: `build-test` job, then deploy jobs chained with `needs:` (migrations, Render deploy hook, Wrangler, smoke test) |
 | Design | Excalidraw → Figma |
 | Testing | xUnit, Swagger/Bruno, Lighthouse, testing sessions with real users |
 
@@ -268,7 +288,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
                               │ HTTPS / JSON (REST)
                               ▼
    ┌─────────────────────────────────────────────────────────┐
-   │  ASP.NET Core 8 Web API  (Render · Docker · *.onrender) │
+   │  ASP.NET Core 10 Web API (Render · Docker · *.onrender) │
    │  Businesses · Products · Categories · Auth (JWT)        │
    │  Contact clicks: /go/whatsapp/{id} → log → redirect     │
    │  Sleeps after 15 min idle; wakes on next request        │
@@ -280,14 +300,16 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
    │ (Neon)        │     │ demo images     │   │ wa.me chat   │
    └───────────────┘     └─────────────────┘   └──────────────┘
 
-   ┌─────────────┐    ┌──────────────────────────────────────────────┐
-   │ GitHub repo │──► │ GitHub Actions                               │
-   │ push → main │    │ ci.yml:     build + test (API and Angular)   │
-   └─────────────┘    │ deploy.yml: 1. EF Core migrations ──► Neon   │
-                      │             2. deploy hook ──► Render (API)  │
-                      │             3. wrangler ──► Cloudflare Pages │
-                      │             4. smoke test /health + site     │
-                      └──────────────────────────────────────────────┘
+   ┌─────────────┐    ┌───────────────────────────────────────────────┐
+   │ GitHub repo │──► │ GitHub Actions · ci-cd.yml (one workflow)     │
+   │ push / PR   │    │                                               │
+   └─────────────┘    │ build-test  (every push and PR)               │
+                      │   │ needs (main only)                         │
+                      │   ├──► migrate-db ──► deploy-api ─┐  (Render) │
+                      │   │      (Neon)                   ├──► smoke  │
+                      │   └──► deploy-frontend ───────────┘     -test │
+                      │          (Cloudflare Pages)                   │
+                      └───────────────────────────────────────────────┘
 ```
 
 ---
@@ -300,16 +322,16 @@ aldhafra-connect/
 ├── LICENSE                         # consider MIT
 ├── .gitignore                      # .NET + Node/Angular
 ├── .github/workflows/
-│   ├── ci.yml                      # build + test API and Angular
-│   └── deploy.yml                  # migrations, Render deploy hook, Pages deploy
+│   └── ci-cd.yml                   # build-test job; deploy jobs chained with needs:
 ├── docs/
 │   ├── architecture.md
 │   ├── research/                   # interview notes (anonymised)
 │   └── wireframes/
 ├── docker-compose.yml              # local Postgres only
 ├── backend/
-│   ├── Dockerfile                  # container image for Render
-│   ├── AlDhafraConnect.sln
+│   ├── Dockerfile                  # multi-stage: sdk:10.0 build, aspnet:10.0 runtime
+│   ├── global.json                 # pins the .NET 10 SDK
+│   ├── AlDhafraConnect.slnx        # solution file (format created by the .NET 10 SDK; .sln also works)
 │   ├── src/AlDhafraConnect.Api/
 │   │   ├── Program.cs
 │   │   ├── Features/
