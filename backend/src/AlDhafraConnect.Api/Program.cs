@@ -1,4 +1,7 @@
+using AlDhafraConnect.Api.Data;
 using AlDhafraConnect.Api.Features.Health;
+using AlDhafraConnect.Api.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +14,25 @@ if (!string.IsNullOrWhiteSpace(port))
 }
 
 builder.Services.AddOpenApi();
+
+// Database: PostgreSQL on Neon. The connection string comes from configuration
+// (user-secrets locally; environment variable ConnectionStrings__Default on the host).
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    var raw = builder.Configuration.GetConnectionString("Default");
+    if (string.IsNullOrWhiteSpace(raw))
+    {
+        throw new InvalidOperationException(
+            "Connection string 'ConnectionStrings:Default' is not configured.");
+    }
+
+    options.UseNpgsql(
+        ConnectionStringConverter.ToNpgsql(raw),
+        npgsql => npgsql.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorCodesToAdd: null));
+});
 
 var app = builder.Build();
 

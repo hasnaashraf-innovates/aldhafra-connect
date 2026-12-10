@@ -5,7 +5,7 @@
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
-**Status:** 🟡 Architecture selected, MVP planned. Development has just started: **only the backend foundation exists (a `/health` endpoint). No MVP features are built yet.**
+**Status:** 🟡 Architecture selected, MVP planned. Development has started: **the backend foundation and the initial database schema exist. No MVP features are built yet.**
 
 > **Hackathon demo and small pilot.** Al Dhafra Connect is being built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
@@ -159,13 +159,14 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | ✅ Done | Architecture selected and documented ([docs/architecture.md](docs/architecture.md)) |
 | ⏳ Pending | Further interviews to validate the problem and refine the MVP scope |
 | ⏳ Pending | UI wireframes |
-| 🔄 In progress | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile created and tested locally (Docker image not yet built, nothing deployed) |
+| ✅ Done | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile, tested locally (Docker image not yet built, nothing deployed) |
+| ✅ Done | Initial database schema (EF Core 10 migration with English/Arabic fields, consent fields, category and area seed data), applied to a development database on Neon, and a `/health/db` check |
 | ⏳ Pending | MVP features (see [Development Roadmap](#development-roadmap)) |
 | ⏳ Pending | Hosting compatibility test, deployment pipeline and service integrations |
 | ⏳ Pending | Pilot testing with local businesses and potential customers |
 | ⏳ Pending | Final demo |
 
-**No MVP features, deployment pipeline or service integrations (database, image storage, hosting) exist yet.** The technology choices above describe the selected architecture and planned MVP.
+**No MVP features, deployment pipeline, image storage or hosting exist yet.** Only the backend foundation and a development database with the initial schema exist. The technology choices above describe the selected architecture and planned MVP.
 
 ---
 
@@ -183,27 +184,33 @@ aldhafra-connect/
     ├── global.json                    # pins the .NET 10 SDK
     ├── AlDhafraConnect.slnx           # solution
     ├── Dockerfile                     # multi-stage image for the API (not yet built or deployed)
-    ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API: /health, OpenAPI, Swagger UI (Development)
-    └── tests/AlDhafraConnect.Api.Tests/   # xUnit: /health test
+    ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API
+    │   ├── Program.cs                 # startup, database connection, OpenAPI and Swagger UI (Development)
+    │   ├── Features/Health/           # /health and /health/db
+    │   ├── Data/                      # entities, AppDbContext, seed data, EF Core migrations
+    │   └── Infrastructure/Database/   # converts a Neon connection URL for Npgsql
+    └── tests/AlDhafraConnect.Api.Tests/   # xUnit: /health and connection string tests
 ```
 
 The planned `frontend/` and `.github/workflows/` folders, and the feature folders inside the API, are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development continues.
 
-**Run the API locally** (requires the .NET 10 SDK):
+**Run the API locally** (requires the .NET 10 SDK and a PostgreSQL connection string, for example from a Neon development branch):
 
 ```
 cd backend/src/AlDhafraConnect.Api
+dotnet user-secrets set "ConnectionStrings:Default" "<your PostgreSQL connection string>"
+dotnet ef database update
 dotnet run
 ```
 
-Then open `http://localhost:5038/swagger`.
+Then open `http://localhost:5038/swagger`. The connection string is kept in .NET user-secrets on the developer's machine and is never committed. `dotnet ef` needs the `dotnet-ef` 10.x tool and `ASPNETCORE_ENVIRONMENT=Development`.
 
 ---
 
 ## Development Roadmap
 
 1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; the Render compatibility test is still pending.
-2. **Database:** EF Core 10 data model (categories, businesses, products, images, contact clicks) with migrations on Neon, and seed data for categories and towns.
+2. **Database** *(initial schema done)*: EF Core 10 data model (categories, areas, businesses, products, images, contact clicks) with a migration and seed data for categories and areas, applied to a development database on Neon. Still to come: applying it to the production database as part of deployment.
 3. **Business features:** public API endpoints for listing, filtering, searching and viewing businesses and products; WhatsApp contact-click tracking; image upload to Cloudinary.
 4. **Frontend:** Angular app with Angular Material: home, business list with filters and search, business profile with products and WhatsApp button; ngx-translate and RTL foundations.
 5. **Admin functions:** admin login (Identity + JWT), business and product management with consent recording, and the contact-click dashboard.

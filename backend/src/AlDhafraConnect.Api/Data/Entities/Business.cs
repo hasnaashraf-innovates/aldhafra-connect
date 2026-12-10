@@ -1,0 +1,51 @@
+namespace AlDhafraConnect.Api.Data.Entities;
+
+/// <summary>
+/// A small local business. English fields are required; Arabic fields are optional.
+/// A business can only be published once the owner's consent is recorded.
+/// </summary>
+public class Business
+{
+    public int Id { get; set; }
+
+    /// <summary>Short, unique, URL-friendly name (for example "ruwais-sweet-bakes").</summary>
+    public string Slug { get; set; } = "";
+
+    public string NameEn { get; set; } = "";
+    public string? NameAr { get; set; }
+
+    public int CategoryId { get; set; }
+    public Category Category { get; set; } = null!;
+
+    /// <summary>Town or area shown publicly (not an exact home address).</summary>
+    public int AreaId { get; set; }
+    public Area Area { get; set; } = null!;
+
+    public string DescriptionEn { get; set; } = "";
+    public string? DescriptionAr { get; set; }
+
+    /// <summary>Where the business can deliver or serve, so no unsupported delivery is promised.</summary>
+    public string? ServiceAreaEn { get; set; }
+    public string? ServiceAreaAr { get; set; }
+
+    /// <summary>WhatsApp number in international format, digits only (for example 9715XXXXXXXX).</summary>
+    public string WhatsAppNumber { get; set; } = "";
+
+    public string? Instagram { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    // Consent (required before publishing)
+    public DateOnly? ConsentDate { get; set; }
+    public ConsentMethod? ConsentMethod { get; set; }
+
+    /// <summary>Optional short note, for example "WhatsApp message confirming details and photos may be published".</summary>
+    public string? ConsentNote { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public List<Product> Products { get; set; } = [];
+    public List<Image> Images { get; set; } = [];
+    public List<WhatsAppClick> WhatsAppClicks { get; set; } = [];
+}
