@@ -2,11 +2,11 @@
 
 **Project:** Al Dhafra Connect (Tatweer Hackathon – Al Dhafra, Community track)
 **Document status:** Selected architecture for the MVP
-**Last updated:** 8 December 2026
+**Last updated:** 10 December 2026
 
 > **Demo-only MVP.** Al Dhafra Connect is being built as a hackathon demonstration and pilot. It is not a commercial production service. The hosting setup below is designed for a demo and a small pilot group of businesses, not for high traffic or guaranteed uptime.
 
-> No application code has been written yet. This document records the technology choices selected before development begins.
+> Development is in progress. This document records the selected technology choices and architecture; the README shows what has been built so far.
 
 ---
 
@@ -47,7 +47,7 @@ Foundations included in the MVP:
 | **Platform version** | **.NET 10 (LTS)**, supported until November 2028. Projects target `net10.0`, and a `global.json` in `backend/` pins the .NET 10 SDK so local builds, CI and Docker use the same version. (.NET 8 reached end of support in November 2026.) |
 | **Structure** | **One project organised by feature** (`Features/Businesses`, `Features/Products`, …). It can be split into more projects later if it grows. |
 | **API style** | REST + JSON. The OpenAPI document is generated with `Microsoft.AspNetCore.OpenApi` (see the Swagger UI note below). Public endpoints need no login to read; admin endpoints are protected. |
-| **Packaging** | A multi-stage **Dockerfile** in `backend/`. Build image: `mcr.microsoft.com/dotnet/sdk:10.0`. Runtime image: `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Render) runs .NET applications as containers. |
+| **Packaging** | A multi-stage **Dockerfile** in `backend/`. Build image: `mcr.microsoft.com/dotnet/sdk:10.0`. Runtime image: `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Back4app Containers) runs .NET applications as containers. |
 | **Statelessness** | The API stores nothing on its own disk. Data goes to PostgreSQL and images go to Cloudinary, because the host's file system is reset on every restart. |
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
@@ -122,7 +122,7 @@ No other consent-management features are planned for the MVP.
 | Part | Service | How it deploys |
 |---|---|---|
 | Frontend | **Cloudflare Pages** | Deployed by GitHub Actions (Direct Upload with Wrangler). Served at a `*.pages.dev` address. |
-| API | **Render** web service (Docker), **subject to compatibility testing** (see below) | Deployed by GitHub Actions, which triggers a Render deploy hook; Render builds `backend/Dockerfile`. Served at a `*.onrender.com` address. |
+| API | **Back4app Containers** (Docker), **subject to compatibility testing** (see below) | Back4app is connected to this GitHub repository (branch `main`, root directory `backend`) and builds `backend/Dockerfile`. Each deployment is started from Back4app after the build, tests and database migrations have passed. Served at a `*.back4.app` address. |
 | Database | **Neon** PostgreSQL | Managed; schema changes applied by GitHub Actions with EF Core migrations. |
 | Images | **Cloudinary** | Managed; accessed through the API. |
 | CI/CD | **GitHub Actions** | One workflow: builds and tests on every push and pull request; deploys on pushes to `main` only after the build/test job succeeds. |
@@ -135,9 +135,9 @@ A **single workflow**, `.github/workflows/ci-cd.yml`, with separate jobs. The de
 |---|---|---|---|
 | `build-test` | Every push and pull request | – | Backend: `actions/setup-dotnet` with .NET 10 (from `global.json`), `dotnet restore`, `dotnet build`, `dotnet test`. Frontend: `npm ci`, lint, `npm run build`. Uploads the Angular build output as an artifact. |
 | `migrate-db` | Push to `main` only | `build-test` | Applies EF Core migrations to Neon (`dotnet ef database update` or a migration bundle). Migrations run here rather than at API start-up, so waking the API stays fast. |
-| `deploy-api` | Push to `main` only | `migrate-db` | Calls the Render **deploy hook** (`curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"`). Render pulls the commit and builds the Docker image. Auto-deploy in Render is switched off, so only tested commits are deployed. |
+| `deploy-api` | Push to `main` only | `migrate-db` | Marks the commit as ready for the API deployment: the job passes only after build, tests and migrations succeed. Back4app then builds the Docker image from `main` (the deployment is started from the Back4app dashboard, or by its GitHub integration if enabled). Only commits that passed `build-test` are deployed. |
 | `deploy-frontend` | Push to `main` only | `build-test` | Downloads the build artifact and publishes it with `npx wrangler pages deploy <build-output-dir> --project-name=<pages-project>`. |
-| `smoke-test` | Push to `main` only | `deploy-api`, `deploy-frontend` | Checks that (1) `GET /health` on the API returns a successful (2xx) response, and (2) the frontend URL returns a successful response and serves the Angular application (the returned HTML contains the app's root element, for example `<app-root>`). The API check retries to allow for Render's build and cold-start (wake-up) time. |
+| `smoke-test` | Push to `main` only | `deploy-api`, `deploy-frontend` | Checks that (1) `GET /health` on the API returns a successful (2xx) response, (2) `GET /health/db` returns a successful response (the database is reachable), and (3) the frontend URL returns a successful response and serves the Angular application (the returned HTML contains the app's root element, for example `<app-root>`). The API checks retry to allow for the API's build and start-up time and the database's wake-up time. |
 
 Implementation details:
 - Deploy jobs use the condition `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, so pull requests only run `build-test`.
@@ -159,58 +159,59 @@ Implementation details:
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | Wrangler deploy to Cloudflare Pages (token limited to Pages edit permission) |
 | `CLOUDFLARE_ACCOUNT_ID` | Wrangler deploy target |
-| `RENDER_DEPLOY_HOOK_URL` | Triggering the API deployment |
 | `NEON_CONNECTION_STRING` | Applying EF Core migrations |
 
-**Render environment variables** (set in the Render dashboard, never in the repo): database connection string, Cloudinary credentials, JWT signing key, allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`.
+**Back4app environment variables** (set in the Back4app dashboard, never in the repo): database connection string, Cloudinary credentials, JWT signing key, allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`. Back4app accepts upper-case variable names only, so the connection string is set as `CONNECTIONSTRINGS__DEFAULT`; ASP.NET Core reads configuration keys without regard to letter case, so this is read as `ConnectionStrings:Default`.
 
-**API port:** the ASP.NET Core API **must listen on the port provided by Render** through the `PORT` environment variable, on all interfaces (`0.0.0.0`). Configure Kestrel from `PORT` (for example `ASPNETCORE_HTTP_PORTS=$PORT` in the container start command) rather than relying on the .NET default port.
+**API port:** the ASP.NET Core API **must listen on the port provided by the host** through the `PORT` environment variable when it is set, on all interfaces (`0.0.0.0`); otherwise it uses the container default (8080, matching the Dockerfile). Back4app detects the container port automatically and can also be given it explicitly. The host's health check path is set to `/health`, because the API has no page at `/`.
 
 ### One-time setup steps
 
 1. **Neon:** create a project and database; copy the pooled connection string.
 2. **Cloudinary:** create an account; note the cloud name, API key and API secret.
-3. **Render:** create a web service from this repository using Docker (root `backend/`), turn off auto-deploy, add the environment variables above, and copy the deploy hook URL.
+3. **Back4app:** create a Containers app from this repository (branch `main`, root directory `backend`, Dockerfile build), add the environment variables above, set the health check path to `/health`, and note the API address.
 4. **Cloudflare:** create a Pages project for Direct Upload; create an API token with Pages edit permission; note the account ID.
 5. **GitHub:** create a `production` environment under *Settings → Environments* and add the four secrets above to it.
 6. Push to `main` and check that every job in the `ci-cd.yml` run passes, including the smoke test.
 
-### Render compatibility testing
+### API host compatibility testing
 
-Render is the selected API host **subject to a compatibility test on day 1 of development**, using a minimal API that only exposes `/health` and reads one row from Neon. The test passes when:
+Back4app Containers is the selected API host **subject to a compatibility test**, using the API's `/health` endpoint (no database access) and `/health/db` endpoint (reads one row from Neon). The test passes when:
 
-- the Docker image builds on Render and the API listens on the port Render provides (the `PORT` environment variable, mapped through `ASPNETCORE_HTTP_PORTS` or `ASPNETCORE_URLS`);
+- the Docker image builds on the host and the API listens on the port the host provides;
 - the API connects to Neon over SSL using the pooled connection string;
 - the Cloudflare Pages frontend can call the API (CORS and HTTPS);
-- start-up after sleep (cold start) is measured and is acceptable for a demo (target: under about a minute, with the frontend's wake-up message covering the wait);
-- the API runs within the instance's memory and CPU without crashing.
+- start-up after idle time (cold start) is measured and is acceptable for a demo (target: under about a minute, with the frontend's wake-up message covering the wait);
+- the API runs within the container's memory and CPU without crashing.
 
-If any check fails and cannot be fixed quickly, switch to the API fallback in the table below.
+**Test status (10 December 2026):** a deployment of the API on Back4app built from `backend/Dockerfile` and started on the container's default resources (0.25 vCPU, 256 MB RAM). `GET /health` returned 200 in about 1 second, and `GET /health/db` returned 200 with a category row read from Neon over SSL (about 7 seconds for the first database call, while Neon woke from idle). **Still to test:** CORS from the Cloudflare Pages frontend, behaviour after the API has been idle, and how long each deployment's address stays reachable.
+
+If any remaining check fails and cannot be fixed quickly, switch to the API fallback in the table below.
 
 **Cloudflare Pages notes:**
 - Angular routes work without extra configuration: when the deployment has no top-level `404.html`, Pages serves `index.html` for unknown paths (single-page application mode).
 - The API address is set per environment in the Angular build (`environment.prod.ts`).
 
-**Render notes (important for the demo):**
-- **Sleep after inactivity:** the API instance stops after **15 minutes without traffic**, and the next request can take **up to about a minute** while it starts again.
-- **Monthly instance-hours allowance:** about 750 hours per workspace per month at the time of writing, which is enough for **one** always-reachable service. Do not run extra services in the same workspace, and do not keep the API awake 24/7 with automated pings.
-- **Other workspace usage limits:** instance hours are not the only limit. **Outbound bandwidth, build minutes and other workspace usage must be monitored** in the Render dashboard, because usage beyond what the workspace plan includes may result in additional charges. The instance-hour allowance alone does not guarantee that no charges apply. Keep responses small (images are served by Cloudinary, not the API) and check usage regularly during development and the pilot.
+**Back4app notes (important for the demo):**
+- **Deployment address:** each API deployment is served at a `*.back4.app` address. Depending on the Back4app plan, that address can be **temporary** and may stop responding after a limited time, and a redeployment can produce a new address. The Angular build therefore takes the API address from configuration (`environment.prod.ts`), and the address is **confirmed before every demo, judging session and user-testing session**.
+- **Idle behaviour:** the API may be slow to answer after a period without traffic. The exact behaviour depends on the plan and must be measured (see the compatibility test).
+- **Usage limits:** CPU, memory, data transfer and build usage are limited by the plan. **Usage must be monitored** in the Back4app dashboard during development and the pilot. Keep responses small (images are served by Cloudinary, not the API).
 - **Ephemeral file system:** anything written to disk is lost on restart. Nothing is stored locally (see section 2).
 - **Possible restarts at any time:** the API must start cleanly and quickly.
 
 **Mitigations:**
 1. The frontend shows a friendly "Waking up the service…" message with automatic retry when the first API call is slow, instead of an error.
-2. `GET /health` endpoint: open it (or the site) **2–3 minutes before** any demo, judging session or user-testing session so the API and the database are both awake.
+2. `GET /health/db` endpoint: open it (or the site) **2–3 minutes before** any demo, judging session or user-testing session so the API and the database are both awake. (`GET /health` answers without touching the database and is used for the host's health check.)
 3. Public pages cache category and business lists in the browser for a short time, so repeat navigation does not wait on the API.
 4. CORS on the API allows only the Cloudflare Pages address (and `localhost` in development).
 
-**Secrets:** the repository is public, so connection strings and API keys are **never committed**. They are stored as **environment variables in Render**, as **GitHub Actions secrets**, and in .NET user-secrets on the development machine.
+**Secrets:** the repository is public, so connection strings and API keys are **never committed**. They are stored as **environment variables in Back4app**, as **GitHub Actions secrets**, and in .NET user-secrets on the development machine.
 
 ### Fallback options
 
 | If this is unsuitable… | Fallback |
 |---|---|
-| **Render** (sleep delay unacceptable, or the service is unavailable) | Run the API on the development laptop during the demo and expose it with a **Cloudflare quick tunnel** (`cloudflared tunnel --url http://localhost:<port>`), pointing the frontend at the tunnel address. The database stays on Neon. |
+| **Back4app Containers** (address lifetime, idle delay or availability unacceptable) | Run the API on the development laptop during the demo and expose it with a **Cloudflare quick tunnel** (`cloudflared tunnel --url http://localhost:<port>`), pointing the frontend at the tunnel address. The database stays on Neon. |
 | **Cloudflare Pages** | **GitHub Pages** from this public repository is a *possible* fallback, **not a guaranteed drop-in replacement**. It needs its own configuration: a copy of `index.html` saved as `404.html` for Angular routes, and the correct base path (`--base-href`) if the site is served from a repository sub-path. Angular routing and the GitHub Pages deployment must be **tested separately before relying on it**. |
 | **Neon** (storage or compute allowance reached) | PostgreSQL in Docker on the development laptop, used together with the tunnel fallback above. EF Core migrations recreate the schema; a seed script reloads the demo data. |
 | **Cloudinary** (usage allowance reached) | Serve the small set of demo images as static files from the frontend deployment, and disable uploads for the rest of the demo. |
@@ -273,8 +274,8 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
 | Login | ASP.NET Core Identity + JWT (Admin login and Admin role only for the MVP; business-owner login deferred) |
 | Customer contact | WhatsApp click-to-chat, routed through the API to record WhatsApp contact clicks |
 | Frontend hosting | Cloudflare Pages |
-| API hosting | Render web service (Docker), subject to compatibility testing |
-| CI/CD | GitHub Actions, single `ci-cd.yml` workflow: `build-test` job, then deploy jobs chained with `needs:` (migrations, Render deploy hook, Wrangler, smoke test) |
+| API hosting | Back4app Containers (Docker), subject to compatibility testing |
+| CI/CD | GitHub Actions, single `ci-cd.yml` workflow: `build-test` job, then deploy jobs chained with `needs:` (migrations, API deployment gate, Wrangler, smoke test) |
 | Design | Excalidraw → Figma |
 | Testing | xUnit, Swagger/Bruno, Lighthouse, testing sessions with real users |
 
@@ -295,10 +296,10 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
                               │ HTTPS / JSON (REST)
                               ▼
    ┌─────────────────────────────────────────────────────────┐
-   │  ASP.NET Core 10 Web API (Render · Docker · *.onrender) │
+   │  ASP.NET Core 10 Web API (Back4app · Docker · *.back4)  │
    │  Businesses · Products · Categories · Auth (JWT)        │
    │  Contact clicks: /go/whatsapp/{id} → log → redirect     │
-   │  Sleeps after 15 min idle; wakes on next request        │
+   │  May be slow on the first request after idle time       │
    └───────┬──────────────────────┬──────────────────┬───────┘
            │ EF Core              │ Upload SDK       │ 302 redirect
            ▼                      ▼                  ▼
@@ -312,7 +313,7 @@ If any check fails and cannot be fixed quickly, switch to the API fallback in th
    │ push / PR   │    │                                               │
    └─────────────┘    │ build-test  (every push and PR)               │
                       │   │ needs (main only)                         │
-                      │   ├──► migrate-db ──► deploy-api ─┐  (Render) │
+                      │   ├──► migrate-db ──► deploy-api ─┐ (Back4app)│
                       │   │      (Neon)                   ├──► smoke  │
                       │   └──► deploy-frontend ───────────┘     -test │
                       │          (Cloudflare Pages)                   │
@@ -346,7 +347,7 @@ aldhafra-connect/
 │   │   │   ├── Products/
 │   │   │   ├── Categories/
 │   │   │   ├── ContactClicks/      # WhatsApp contact-click tracking + stats
-│   │   │   ├── Health/             # /health for warm-up checks
+│   │   │   ├── Health/             # /health (liveness) and /health/db (database check)
 │   │   │   └── Auth/
 │   │   ├── Data/
 │   │   │   ├── AppDbContext.cs
@@ -376,4 +377,4 @@ aldhafra-connect/
 ## Open points
 
 1. **The MVP scope is not final.** Further business interviews are planned. This architecture can absorb small changes in scope (for example adding reviews or event links).
-2. **Provider limits must be verified before deployment.** The limits mentioned in this document (Render instance hours, sleep behaviour, bandwidth and other workspace usage; Neon storage and compute; Cloudinary monthly usage; Cloudflare Pages builds) reflect each provider's documentation at the time of writing. They are **not guaranteed or permanent** and can change. Check each provider's current documentation and account usage pages before deploying and again before the demo.
+2. **Provider limits must be verified before deployment.** The limits mentioned in this document (Back4app resources, address lifetime and usage; Neon storage and compute; Cloudinary monthly usage; Cloudflare Pages builds) reflect each provider's documentation at the time of writing. They are **not guaranteed or permanent** and can change. Check each provider's current documentation and account usage pages before deploying and again before the demo.

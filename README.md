@@ -111,7 +111,7 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | Images | Cloudinary |
 | Authentication | ASP.NET Core Identity + JWT, **Admin role only for the MVP**; visitors browse without an account |
 | Customer contact | WhatsApp click-to-chat links, routed through the API to record WhatsApp contact clicks |
-| Hosting | Cloudflare Pages (frontend) + Render (API, in Docker), **subject to compatibility testing** |
+| Hosting | Cloudflare Pages (frontend) + Back4app Containers (API, in Docker), **subject to compatibility testing** (see [docs/architecture.md](docs/architecture.md)) |
 | CI/CD | GitHub Actions |
 
 > The API host may sleep after a period of inactivity, so the first request after a quiet period can take up to about a minute.
@@ -209,13 +209,13 @@ Then open `http://localhost:5038/swagger`. The connection string is kept in .NET
 
 ## Development Roadmap
 
-1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; the Render compatibility test is still pending.
+1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; a first hosting test of the API on Back4app passed its health and database checks (remaining checks are listed in the architecture document).
 2. **Database** *(initial schema done)*: EF Core 10 data model (categories, areas, businesses, products, images, contact clicks) with a migration and seed data for categories and areas, applied to a development database on Neon. Still to come: applying it to the production database as part of deployment.
 3. **Business features:** public API endpoints for listing, filtering, searching and viewing businesses and products; WhatsApp contact-click tracking; image upload to Cloudinary.
 4. **Frontend:** Angular app with Angular Material: home, business list with filters and search, business profile with products and WhatsApp button; ngx-translate and RTL foundations.
 5. **Admin functions:** admin login (Identity + JWT), business and product management with consent recording, and the contact-click dashboard.
 6. **Testing:** automated API tests, manual test checklist, phone performance checks, and sessions with pilot businesses and potential customers.
-7. **Deployment:** GitHub Actions pipeline deploying the frontend to Cloudflare Pages and the API to Render, with a smoke test; demo preparation.
+7. **Deployment:** GitHub Actions pipeline deploying the frontend to Cloudflare Pages and the API to Back4app, with a smoke test; demo preparation.
 
 Further business interviews continue alongside development and may refine the MVP scope.
 
