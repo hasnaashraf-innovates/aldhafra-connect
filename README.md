@@ -5,7 +5,7 @@
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
-**Status:** 🟡 Architecture selected, MVP planned. **No application code has been written yet.**
+**Status:** 🟡 Architecture selected, MVP planned. Development has just started: **only the backend foundation exists (a `/health` endpoint). No MVP features are built yet.**
 
 > **Hackathon demo and small pilot.** Al Dhafra Connect is being built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
@@ -159,12 +159,13 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | ✅ Done | Architecture selected and documented ([docs/architecture.md](docs/architecture.md)) |
 | ⏳ Pending | Further interviews to validate the problem and refine the MVP scope |
 | ⏳ Pending | UI wireframes |
-| ⏳ Pending | MVP development (see [Development Roadmap](#development-roadmap)) |
+| 🔄 In progress | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile created and tested locally (Docker image not yet built, nothing deployed) |
+| ⏳ Pending | MVP features (see [Development Roadmap](#development-roadmap)) |
 | ⏳ Pending | Hosting compatibility test, deployment pipeline and service integrations |
 | ⏳ Pending | Pilot testing with local businesses and potential customers |
 | ⏳ Pending | Final demo |
 
-**No application code, deployment pipeline or integrations exist yet.** The technology choices above describe the selected architecture and planned MVP.
+**No MVP features, deployment pipeline or service integrations (database, image storage, hosting) exist yet.** The technology choices above describe the selected architecture and planned MVP.
 
 ---
 
@@ -174,18 +175,34 @@ Current contents of this repository:
 
 ```
 aldhafra-connect/
-├── README.md               # this file
-└── docs/
-    └── architecture.md     # selected technical architecture (source of truth)
+├── README.md                          # this file
+├── .gitignore
+├── docs/
+│   └── architecture.md                # selected technical architecture (source of truth)
+└── backend/
+    ├── global.json                    # pins the .NET 10 SDK
+    ├── AlDhafraConnect.slnx           # solution
+    ├── Dockerfile                     # multi-stage image for the API (not yet built or deployed)
+    ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API: /health, OpenAPI, Swagger UI (Development)
+    └── tests/AlDhafraConnect.Api.Tests/   # xUnit: /health test
 ```
 
-The planned `backend/`, `frontend/` and `.github/workflows/` folders are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development starts.
+The planned `frontend/` and `.github/workflows/` folders, and the feature folders inside the API, are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development continues.
+
+**Run the API locally** (requires the .NET 10 SDK):
+
+```
+cd backend/src/AlDhafraConnect.Api
+dotnet run
+```
+
+Then open `http://localhost:5038/swagger`.
 
 ---
 
 ## Development Roadmap
 
-1. **Backend foundation:** .NET 10 Web API project, Docker setup and a `/health` endpoint; Render compatibility test.
+1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; the Render compatibility test is still pending.
 2. **Database:** EF Core 10 data model (categories, businesses, products, images, contact clicks) with migrations on Neon, and seed data for categories and towns.
 3. **Business features:** public API endpoints for listing, filtering, searching and viewing businesses and products; WhatsApp contact-click tracking; image upload to Cloudinary.
 4. **Frontend:** Angular app with Angular Material: home, business list with filters and search, business profile with products and WhatsApp button; ngx-translate and RTL foundations.
