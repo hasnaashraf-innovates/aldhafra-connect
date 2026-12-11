@@ -152,7 +152,6 @@ namespace AlDhafraConnect.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("WhatsAppNumber")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
@@ -170,6 +169,8 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.ToTable("Businesses", t =>
                         {
                             t.HasCheckConstraint("CK_Business_Published_Requires_Consent", "NOT \"IsPublished\" OR (\"ConsentDate\" IS NOT NULL AND \"ConsentMethod\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Business_Published_Requires_Contact", "NOT \"IsPublished\" OR \"WhatsAppNumber\" IS NOT NULL OR \"Instagram\" IS NOT NULL");
                         });
                 });
 
@@ -331,6 +332,13 @@ namespace AlDhafraConnect.Api.Data.Migrations
 
                     b.Property<int>("BusinessId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("whatsapp");
 
                     b.Property<DateTimeOffset>("ClickedAt")
                         .HasColumnType("timestamp with time zone");

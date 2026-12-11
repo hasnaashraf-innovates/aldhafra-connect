@@ -5,7 +5,7 @@
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
-**Status:** 🟡 Architecture selected, MVP planned. Development has started: **the backend foundation and the initial database schema exist. No MVP features are built yet.**
+**Status:** 🟡 Architecture selected, MVP planned. Development has started: **the backend (public API and database schema) and a first version of the visitor-facing website run locally. Nothing is deployed yet.**
 
 > **Hackathon demo and small pilot.** Al Dhafra Connect is being built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
@@ -64,13 +64,13 @@ This is an **emerging problem supported by three preliminary interviews**, not a
 
 ## Proposed Solution
 
-Al Dhafra Connect is a mobile-first website that helps small local businesses become easier for residents and visitors to find, and makes it easy to contact them through the channel they already use: **WhatsApp**.
+Al Dhafra Connect is a mobile-first website that helps small local businesses become easier for residents and visitors to find, and makes it easy to contact them through the channel they already use: **WhatsApp**, or **Instagram** for owners who prefer not to share a phone number.
 
 **Design principles:**
 
 - **Simple for business owners.** For the pilot, the admin sets up and updates each business profile on the owner's behalf, with the owner's consent. Owners do not need to learn a new system.
 - **Honest about each business's limits.** Each profile states its service area or delivery note. The platform does not promise delivery or services a business cannot provide.
-- **Additive, not a replacement.** Customers are sent to the business's existing WhatsApp rather than to a new ordering system.
+- **Additive, not a replacement.** Customers are sent to the business's existing WhatsApp or Instagram rather than to a new ordering system.
 - **Focused on visitors.** Local offerings are presented so that visitors to the region can discover them, in line with the *"From visitors to opportunity"* challenge.
 
 ---
@@ -80,18 +80,18 @@ Al Dhafra Connect is a mobile-first website that helps small local businesses be
 > ⚠️ **Planned, not yet built.** The MVP scope below follows the selected architecture and may be refined after further interviews.
 
 **Public (no login needed):**
-- **Business profiles:** name, category, description, town/area, service-area or delivery note, and WhatsApp contact.
+- **Business profiles:** name, category, description, town/area, service-area or delivery note, and a WhatsApp or Instagram contact.
 - **Product showcase with photos:** product name, description, optional "price from", and whether it can be customised.
 - **Browse and filter** businesses by category and area.
 - **Text search** across businesses and products.
-- **WhatsApp contact button** that records a **WhatsApp contact click** before opening WhatsApp.
+- **Contact button** (WhatsApp, or Instagram when a business has no WhatsApp number) that records a **contact click** before opening the chat or profile.
 
 **Admin:**
 - **Admin login** (Admin role only).
 - **Manage businesses and products:** add, edit, upload photos, publish and unpublish, with the owner's consent recorded.
-- **Dashboard of WhatsApp contact clicks** per business.
+- **Dashboard of contact clicks** per business.
 
-> A contact click shows that a visitor opened WhatsApp for a business (a *potential customer contact*). It does **not** prove that a message was sent or a sale took place. Any reported outcomes will combine click counts with feedback from the participating businesses.
+> A contact click shows that a visitor opened WhatsApp or Instagram for a business (a *potential customer contact*). It does **not** prove that a message was sent or a sale took place. Any reported outcomes will combine click counts with feedback from the participating businesses.
 
 **Deferred beyond the MVP:** business-owner login and self-service editing, customer reviews and ratings, map view, links to regional events and visitor experiences, and an installable or native mobile app.
 **Deliberately out of scope:** online payments and delivery integration.
@@ -110,7 +110,7 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | Database | PostgreSQL on Neon |
 | Images | Cloudinary |
 | Authentication | ASP.NET Core Identity + JWT, **Admin role only for the MVP**; visitors browse without an account |
-| Customer contact | WhatsApp click-to-chat links, routed through the API to record WhatsApp contact clicks |
+| Customer contact | WhatsApp click-to-chat links (or the Instagram profile), routed through the API to record contact clicks |
 | Hosting | Cloudflare Pages (frontend) + Back4app Containers (API, in Docker), **subject to compatibility testing** (see [docs/architecture.md](docs/architecture.md)) |
 | CI/CD | GitHub Actions |
 
@@ -159,14 +159,16 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | ✅ Done | Architecture selected and documented ([docs/architecture.md](docs/architecture.md)) |
 | ⏳ Pending | Further interviews to validate the problem and refine the MVP scope |
 | ⏳ Pending | UI wireframes |
-| ✅ Done | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile, tested locally (Docker image not yet built, nothing deployed) |
+| ✅ Done | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile, tested locally (Docker image not yet built) |
 | ✅ Done | Initial database schema (EF Core 10 migration with English/Arabic fields, consent fields, category and area seed data), applied to a development database on Neon, and a `/health/db` check |
-| ⏳ Pending | MVP features (see [Development Roadmap](#development-roadmap)) |
+| ✅ Done | Public API (lookups, business list with filters and text search, business detail with products and images, contact-click redirect to WhatsApp or Instagram) and automated tests, run locally |
+| ✅ Done | First version of the visitor-facing website (Angular): home, business list with filters and search, business profile with products and a contact button; English with Arabic translation and right-to-left layout in progress, run locally |
+| ⏳ Pending | Remaining MVP features: image upload, admin login and management, contact-click dashboard (see [Development Roadmap](#development-roadmap)) |
 | ⏳ Pending | Hosting compatibility test, deployment pipeline and service integrations |
 | ⏳ Pending | Pilot testing with local businesses and potential customers |
 | ⏳ Pending | Final demo |
 
-**No MVP features, deployment pipeline, image storage or hosting exist yet.** Only the backend foundation and a development database with the initial schema exist. The technology choices above describe the selected architecture and planned MVP.
+**Nothing is deployed yet, and there is no deployment pipeline, image storage or admin area.** The API and website run locally against a development database, with clearly labelled test data only. The technology choices above describe the selected architecture and planned MVP.
 
 ---
 
@@ -187,12 +189,17 @@ aldhafra-connect/
     ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API
     │   ├── Program.cs                 # startup, database connection, OpenAPI and Swagger UI (Development)
     │   ├── Features/Health/           # /health and /health/db
+    │   ├── Features/Businesses/       # public list, filters, search and detail endpoints
+    │   ├── Features/ContactClicks/    # tracked contact link (WhatsApp or Instagram)
+    │   ├── Features/Lookups/          # categories and areas
     │   ├── Data/                      # entities, AppDbContext, seed data, EF Core migrations
-    │   └── Infrastructure/Database/   # converts a Neon connection URL for Npgsql
-    └── tests/AlDhafraConnect.Api.Tests/   # xUnit: /health and connection string tests
+    │   └── Infrastructure/            # Neon connection URL conversion, language selection, development-only test data
+    └── tests/AlDhafraConnect.Api.Tests/   # xUnit tests
+└── frontend/                          # Angular app (Angular Material, ngx-translate)
+    └── src/app/                       # core services, shared components, home / business list / business profile
 ```
 
-The planned `frontend/` and `.github/workflows/` folders, and the feature folders inside the API, are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development continues.
+The planned `.github/workflows/` folder, and the remaining feature folders inside the API, are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development continues.
 
 **Run the API locally** (requires the .NET 10 SDK and a PostgreSQL connection string, for example from a Neon development branch):
 
@@ -211,8 +218,8 @@ Then open `http://localhost:5038/swagger`. The connection string is kept in .NET
 
 1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; a first hosting test of the API on Back4app passed its health and database checks (remaining checks are listed in the architecture document).
 2. **Database** *(initial schema done)*: EF Core 10 data model (categories, areas, businesses, products, images, contact clicks) with a migration and seed data for categories and areas, applied to a development database on Neon. Still to come: applying it to the production database as part of deployment.
-3. **Business features:** public API endpoints for listing, filtering, searching and viewing businesses and products; WhatsApp contact-click tracking; image upload to Cloudinary.
-4. **Frontend:** Angular app with Angular Material: home, business list with filters and search, business profile with products and WhatsApp button; ngx-translate and RTL foundations.
+3. **Business features** *(public API done locally)*: public API endpoints for listing, filtering, searching and viewing businesses and products, and contact-click tracking (WhatsApp or Instagram). Still to come: image upload to Cloudinary.
+4. **Frontend** *(first version done locally)*: Angular app with Angular Material: home, business list with filters and search, business profile with products and a contact button; ngx-translate and RTL foundations. Still to come: more screens, polish and full Arabic translation (stretch goal).
 5. **Admin functions:** admin login (Identity + JWT), business and product management with consent recording, and the contact-click dashboard.
 6. **Testing:** automated API tests, manual test checklist, phone performance checks, and sessions with pilot businesses and potential customers.
 7. **Deployment:** GitHub Actions pipeline deploying the frontend to Cloudflare Pages and the API to Back4app, with a smoke test; demo preparation.

@@ -28,9 +28,10 @@ public class Business
     public string? ServiceAreaEn { get; set; }
     public string? ServiceAreaAr { get; set; }
 
-    /// <summary>WhatsApp number in international format, digits only (for example 9715XXXXXXXX).</summary>
-    public string WhatsAppNumber { get; set; } = "";
+    /// <summary>Optional WhatsApp number in international format, digits only (for example 9715XXXXXXXX). Not returned by the API.</summary>
+    public string? WhatsAppNumber { get; set; }
 
+    /// <summary>Instagram handle without the @ (for example "bouquet.scentique.candles"). Used as the contact channel when there is no WhatsApp number.</summary>
     public string? Instagram { get; set; }
 
     public bool IsPublished { get; set; }

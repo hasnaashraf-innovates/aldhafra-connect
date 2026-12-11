@@ -39,7 +39,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.DescriptionAr).HasMaxLength(2000);
             e.Property(x => x.ServiceAreaEn).HasMaxLength(500);
             e.Property(x => x.ServiceAreaAr).HasMaxLength(500);
-            e.Property(x => x.WhatsAppNumber).HasMaxLength(20).IsRequired();
+            e.Property(x => x.WhatsAppNumber).HasMaxLength(20);
             e.Property(x => x.Instagram).HasMaxLength(100);
 
             e.Property(x => x.ConsentMethod).HasConversion<string>().HasMaxLength(20);
@@ -56,6 +56,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.ToTable(t => t.HasCheckConstraint(
                 "CK_Business_Published_Requires_Consent",
                 "NOT \"IsPublished\" OR (\"ConsentDate\" IS NOT NULL AND \"ConsentMethod\" IS NOT NULL)"));
+
+            // A published business needs at least one way to be contacted.
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_Business_Published_Requires_Contact",
+                "NOT \"IsPublished\" OR \"WhatsAppNumber\" IS NOT NULL OR \"Instagram\" IS NOT NULL"));
         });
 
         modelBuilder.Entity<Product>(e =>
@@ -91,6 +96,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<WhatsAppClick>(e =>
         {
             e.Property(x => x.Source).HasMaxLength(50);
+            e.Property(x => x.Channel).HasMaxLength(20).IsRequired().HasDefaultValue("whatsapp");
 
             e.HasOne(x => x.Business).WithMany(x => x.WhatsAppClicks)
                 .HasForeignKey(x => x.BusinessId).OnDelete(DeleteBehavior.Cascade);

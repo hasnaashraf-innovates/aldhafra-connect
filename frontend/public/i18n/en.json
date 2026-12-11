@@ -1,0 +1,60 @@
+{
+  "app": {
+    "name": "Al Dhafra Connect",
+    "tagline": "Local businesses of Al Dhafra, one tap away"
+  },
+  "nav": {
+    "home": "Home",
+    "browse": "Browse businesses",
+    "language": "العربية"
+  },
+  "home": {
+    "heroTitle": "Find local businesses in Al Dhafra",
+    "heroSubtitle": "Home bakers, candle makers, tutors and more. See their work and get in touch directly.",
+    "searchLabel": "What are you looking for?",
+    "searchPlaceholder": "Candles, cakes, tutoring…",
+    "searchButton": "Search",
+    "categories": "Browse by category",
+    "featured": "Businesses to discover",
+    "browseAll": "See all businesses",
+    "demoNote": "Demo project and small pilot for the Tatweer Hackathon (Al Dhafra Community track). Businesses are listed with their owners' consent."
+  },
+  "list": {
+    "title": "Local businesses",
+    "category": "Category",
+    "area": "Area",
+    "all": "All",
+    "search": "Search",
+    "clear": "Clear filters",
+    "count": "{{count}} businesses found",
+    "countOne": "1 business found",
+    "noResults": "No businesses match your search yet. Try a different word or clear the filters.",
+    "loadMore": "Show more",
+    "products": "{{count}} products",
+    "productsOne": "1 product"
+  },
+  "detail": {
+    "back": "All businesses",
+    "about": "About",
+    "delivery": "Delivery",
+    "products": "Products",
+    "noProducts": "Products will be added soon.",
+    "customisable": "Can be customised",
+    "contactWhatsapp": "Message on WhatsApp",
+    "contactInstagram": "Message on Instagram",
+    "contactUnavailable": "Contact details are not available yet.",
+    "askAbout": "Ask about this",
+    "contactNote": "Opens a chat with the business. Messages are between you and the owner.",
+    "instagram": "Instagram",
+    "notFound": "We could not find this business."
+  },
+  "state": {
+    "loading": "Loading…",
+    "waking": "Still loading. The demo server may need a few seconds to wake up.",
+    "error": "Something went wrong while loading. Please check your connection and try again.",
+    "retry": "Try again"
+  },
+  "footer": {
+    "text": "Al Dhafra Connect is a demo project. Contact clicks are counted to show how people use the site."
+  }
+}

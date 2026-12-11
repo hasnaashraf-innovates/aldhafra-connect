@@ -54,9 +54,9 @@ Foundations included in the MVP:
 
 **Swagger UI:** generating an OpenAPI document with `Microsoft.AspNetCore.OpenApi` (`app.MapOpenApi()`, served at `/openapi/v1.json`) does **not** by itself provide an interactive Swagger page. For an interactive page, the implementation plan adds the `Swashbuckle.AspNetCore.SwaggerUI` package and configures it to read the generated document, for example `app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"))`, enabled in the Development environment only. OpenAPI generation itself stays with `Microsoft.AspNetCore.OpenApi`.
 
-**Measuring community benefit:** the WhatsApp button goes through the API first (for example `GET /api/go/whatsapp/{businessId}`). The API records the click and then forwards the visitor to WhatsApp. This gives a count of **WhatsApp contact clicks** (potential customer contacts) per business.
+**Measuring community benefit:** the contact button goes through the API first (`GET /api/go/contact/{businessId}`). The API records the click and then forwards the visitor to the business on WhatsApp, or to its Instagram profile when the business has no WhatsApp number. This gives a count of **contact clicks** (potential customer contacts) per business and per channel. The business's WhatsApp number is never returned in API responses.
 
-> A click shows that a visitor opened WhatsApp for that business. It does **not** prove that a message was sent, an enquiry was made or a sale occurred. Where outcomes are reported, click counts are combined with feedback from the participating business owners.
+> A click shows that a visitor opened WhatsApp or Instagram for that business. It does **not** prove that a message was sent, an enquiry was made or a sale occurred. Where outcomes are reported, click counts are combined with feedback from the participating business owners.
 
 ## 3. Database: PostgreSQL on Neon
 
@@ -71,10 +71,10 @@ Foundations included in the MVP:
 
 **Main tables for the MVP:**
 - `Category`: `NameEn`, `NameAr`
-- `Business`: `NameEn`, `NameAr`, short URL name (slug), category, `DescriptionEn`, `DescriptionAr`, **town/area**, **service-area / delivery note** (`ServiceAreaEn`, `ServiceAreaAr`), WhatsApp number, Instagram, published yes/no, **consent** (`ConsentDate`, `ConsentMethod`, optional `ConsentNote`)
+- `Business`: `NameEn`, `NameAr`, short URL name (slug), category, `DescriptionEn`, `DescriptionAr`, **town/area**, **service-area / delivery note** (`ServiceAreaEn`, `ServiceAreaAr`), optional WhatsApp number, optional Instagram handle (a published business needs at least one), published yes/no, **consent** (`ConsentDate`, `ConsentMethod`, optional `ConsentNote`)
 - `Product`: `NameEn`, `NameAr`, `DescriptionEn`, `DescriptionAr`, optional "price from", customisable yes/no
 - `Image`
-- `WhatsAppClick`: business, product, time, where the visitor came from
+- `WhatsAppClick` (the table records clicks on either channel): business, product, time, channel (`whatsapp` or `instagram`), where the visitor came from
 
 **Bilingual content (MVP structure):** localized text is stored in simple paired columns: `NameEn`/`NameAr` and `DescriptionEn`/`DescriptionAr` (plus `ServiceAreaEn`/`ServiceAreaAr` on `Business`). English fields are required; Arabic fields are optional. The API returns the text for the requested language (for example `?lang=ar` or the `Accept-Language` header) and **falls back to English when the Arabic field is empty**. A separate translations table is not needed for the MVP. Town/area values are a fixed seeded list with English and Arabic names.
 
@@ -230,7 +230,7 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 3. Business profile with products and the WhatsApp button
 4. Admin login
 5. Admin: add/edit businesses and products
-6. Admin: dashboard showing WhatsApp contact clicks
+6. Admin: dashboard showing contact clicks
 
 ## 9. Development and testing tools
 
@@ -255,9 +255,9 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Business profiles with area and service-area note (added by the admin with owner consent) | Business-owner login and self-service editing |
 | Product showcase with photos | Customer reviews and ratings |
 | Browse and filter by category and area; text search | Full Arabic translation across every screen (stretch goal) |
-| WhatsApp contact button that records clicks | Map view |
+| Contact button (WhatsApp or Instagram) that records clicks | Map view |
 | Admin login (Admin role only) and admin screens | Links to events and visitor experiences (e.g. Liwa Festival guides) |
-| Dashboard of WhatsApp contact clicks (potential customer contacts) | Install-to-home-screen, Flutter app |
+| Dashboard of contact clicks (potential customer contacts) | Install-to-home-screen, Flutter app |
 | Phone-friendly, English-first site with ngx-translate and explicit RTL foundations | Payments or delivery integration (deliberately left out) |
 
 ---
@@ -272,7 +272,7 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Data access | EF Core 10 + Npgsql.EntityFrameworkCore.PostgreSQL 10.x (code-first migrations, connection retry, paired En/Ar text columns) |
 | Images | Cloudinary (limited demo image set) |
 | Login | ASP.NET Core Identity + JWT (Admin login and Admin role only for the MVP; business-owner login deferred) |
-| Customer contact | WhatsApp click-to-chat, routed through the API to record WhatsApp contact clicks |
+| Customer contact | WhatsApp click-to-chat or Instagram profile, routed through the API to record contact clicks |
 | Frontend hosting | Cloudflare Pages |
 | API hosting | Back4app Containers (Docker), subject to compatibility testing |
 | CI/CD | GitHub Actions, single `ci-cd.yml` workflow: `build-test` job, then deploy jobs chained with `needs:` (migrations, API deployment gate, Wrangler, smoke test) |
@@ -298,7 +298,7 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
    ┌─────────────────────────────────────────────────────────┐
    │  ASP.NET Core 10 Web API (Back4app · Docker · *.back4)  │
    │  Businesses · Products · Categories · Auth (JWT)        │
-   │  Contact clicks: /go/whatsapp/{id} → log → redirect     │
+   │  Contact clicks: /go/contact/{id} → log → redirect     │
    │  May be slow on the first request after idle time       │
    └───────┬──────────────────────┬──────────────────┬───────┘
            │ EF Core              │ Upload SDK       │ 302 redirect
@@ -346,7 +346,7 @@ aldhafra-connect/
 │   │   │   ├── Businesses/         # endpoints, DTOs, service
 │   │   │   ├── Products/
 │   │   │   ├── Categories/
-│   │   │   ├── ContactClicks/      # WhatsApp contact-click tracking + stats
+│   │   │   ├── ContactClicks/      # contact-click tracking (WhatsApp / Instagram) + stats
 │   │   │   ├── Health/             # /health (liveness) and /health/db (database check)
 │   │   │   └── Auth/
 │   │   ├── Data/
