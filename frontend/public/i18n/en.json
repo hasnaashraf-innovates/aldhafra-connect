@@ -17,7 +17,10 @@
     "categories": "Browse by category",
     "featured": "Businesses to discover",
     "browseAll": "See all businesses",
-    "demoNote": "Demo project and small pilot for the Tatweer Hackathon (Al Dhafra Community track). Businesses are listed with their owners' consent."
+    "demoNote": "Demo project and small pilot for the Tatweer Hackathon (Al Dhafra Community track). Businesses are listed with their owners' consent.",
+    "liwaTitle": "Visiting Liwa Festival?",
+    "liwaText": "Discover small local businesses from across Al Dhafra and contact them directly, during your visit and after you go home.",
+    "liwaButton": "See the Liwa Festival page"
   },
   "list": {
     "title": "Local businesses",
@@ -46,7 +49,9 @@
     "askAbout": "Ask about this",
     "contactNote": "Opens a chat with the business. Messages are between you and the owner.",
     "instagram": "Instagram",
-    "notFound": "We could not find this business."
+    "notFound": "We could not find this business.",
+    "offer": "Current offer",
+    "qr": "Show a QR code for this page"
   },
   "state": {
     "loading": "Loading…",
@@ -56,5 +61,19 @@
   },
   "footer": {
     "text": "Al Dhafra Connect is a demo project. Contact clicks are counted to show how people use the site."
+  },
+  "event": {
+    "back": "Home",
+    "businesses": "Local businesses to discover",
+    "none": "No businesses are listed yet.",
+    "qr": "Show a QR code for this page",
+    "notFound": "We could not find this event."
+  },
+  "poster": {
+    "back": "Back",
+    "print": "Print",
+    "scan": "Scan to view and contact",
+    "qrAlt": "QR code",
+    "footer": "Al Dhafra Connect is a demo project and small pilot."
   }
 }

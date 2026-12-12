@@ -10,6 +10,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { LanguageService } from './core/language.service';
+import { SourceService } from './core/source.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,5 +23,7 @@ export const appConfig: ApplicationConfig = {
       lang: 'en',
     }),
     provideAppInitializer(() => inject(LanguageService).init()),
+    // Reads ?src=qr when the site opens, before any page change can drop it from the address.
+    provideAppInitializer(() => void inject(SourceService)),
   ],
 };

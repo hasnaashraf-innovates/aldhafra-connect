@@ -62,42 +62,12 @@ public static class BusinessEndpoints
 
         var total = await businesses.CountAsync(ct);
 
-        var rows = await businesses
-            .OrderBy(b => b.NameEn).ThenBy(b => b.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(b => new
-            {
-                b.Id,
-                b.Slug,
-                b.NameEn,
-                b.NameAr,
-                b.DescriptionEn,
-                b.DescriptionAr,
-                b.ServiceAreaEn,
-                b.ServiceAreaAr,
-                CategoryId = b.Category.Id,
-                CategoryEn = b.Category.NameEn,
-                CategoryAr = b.Category.NameAr,
-                AreaId = b.Area.Id,
-                AreaEn = b.Area.NameEn,
-                AreaAr = b.Area.NameAr,
-                ImageUrl = b.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id)
-                    .Select(i => i.Url).FirstOrDefault(),
-                ProductCount = b.Products.Count
-            })
-            .ToListAsync(ct);
-
-        var items = rows.Select(r => new BusinessSummary(
-            r.Id,
-            r.Slug,
-            Localizer.Pick(r.NameEn, r.NameAr, language),
-            Truncate(Localizer.Pick(r.DescriptionEn, r.DescriptionAr, language), SummaryDescriptionLength),
-            new LookupItem(r.CategoryId, Localizer.Pick(r.CategoryEn, r.CategoryAr, language)),
-            new LookupItem(r.AreaId, Localizer.Pick(r.AreaEn, r.AreaAr, language)),
-            Localizer.PickOptional(r.ServiceAreaEn, r.ServiceAreaAr, language),
-            r.ImageUrl,
-            r.ProductCount)).ToList();
+        var items = await ProjectSummariesAsync(
+            businesses
+                .OrderBy(b => b.NameEn).ThenBy(b => b.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize),
+            language, ct);
 
         return Results.Ok(new PagedResult<BusinessSummary>(items, page, pageSize, total));
     }
@@ -122,6 +92,8 @@ public static class BusinessEndpoints
                 b.DescriptionAr,
                 b.ServiceAreaEn,
                 b.ServiceAreaAr,
+                b.OfferEn,
+                b.OfferAr,
                 b.Instagram,
                 b.WhatsAppNumber, // read only to choose the contact channel; never returned
                 CategoryId = b.Category.Id,
@@ -165,6 +137,7 @@ public static class BusinessEndpoints
             new LookupItem(business.CategoryId, Localizer.Pick(business.CategoryEn, business.CategoryAr, language)),
             new LookupItem(business.AreaId, Localizer.Pick(business.AreaEn, business.AreaAr, language)),
             Localizer.PickOptional(business.ServiceAreaEn, business.ServiceAreaAr, language),
+            Localizer.PickOptional(business.OfferEn, business.OfferAr, language),
             InstagramLink.NormalizeHandle(business.Instagram),
             contact is null ? null : $"/api/go/contact/{business.Id}",
             contact?.Channel,
@@ -178,6 +151,51 @@ public static class BusinessEndpoints
                 p.Images)).ToList());
 
         return Results.Ok(detail);
+    }
+
+    /// <summary>
+    /// Turns businesses into list cards, keeping the order of the query it is given.
+    /// Used by the business list and by the event page.
+    /// </summary>
+    internal static async Task<List<BusinessSummary>> ProjectSummariesAsync(
+        IQueryable<Data.Entities.Business> query, string language, CancellationToken ct)
+    {
+        var rows = await query
+            .Select(b => new
+            {
+                b.Id,
+                b.Slug,
+                b.NameEn,
+                b.NameAr,
+                b.DescriptionEn,
+                b.DescriptionAr,
+                b.ServiceAreaEn,
+                b.ServiceAreaAr,
+                b.OfferEn,
+                b.OfferAr,
+                CategoryId = b.Category.Id,
+                CategoryEn = b.Category.NameEn,
+                CategoryAr = b.Category.NameAr,
+                AreaId = b.Area.Id,
+                AreaEn = b.Area.NameEn,
+                AreaAr = b.Area.NameAr,
+                ImageUrl = b.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id)
+                    .Select(i => i.Url).FirstOrDefault(),
+                ProductCount = b.Products.Count
+            })
+            .ToListAsync(ct);
+
+        return rows.Select(r => new BusinessSummary(
+            r.Id,
+            r.Slug,
+            Localizer.Pick(r.NameEn, r.NameAr, language),
+            Truncate(Localizer.Pick(r.DescriptionEn, r.DescriptionAr, language), SummaryDescriptionLength),
+            new LookupItem(r.CategoryId, Localizer.Pick(r.CategoryEn, r.CategoryAr, language)),
+            new LookupItem(r.AreaId, Localizer.Pick(r.AreaEn, r.AreaAr, language)),
+            Localizer.PickOptional(r.ServiceAreaEn, r.ServiceAreaAr, language),
+            r.ImageUrl,
+            r.ProductCount,
+            Localizer.PickOptional(r.OfferEn, r.OfferAr, language))).ToList();
     }
 
     private static string Truncate(string text, int maxLength) =>
@@ -203,7 +221,8 @@ public sealed record BusinessSummary(
     LookupItem Area,
     string? ServiceArea,
     string? ImageUrl,
-    int ProductCount);
+    int ProductCount,
+    string? Offer);
 
 public sealed record ProductItem(
     int Id,
@@ -221,6 +240,7 @@ public sealed record BusinessDetail(
     LookupItem Category,
     LookupItem Area,
     string? ServiceArea,
+    string? Offer,
     string? Instagram,
     string? ContactUrl,
     string? ContactChannel,

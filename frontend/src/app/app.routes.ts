@@ -14,5 +14,19 @@ export const routes: Routes = [
     path: 'businesses/:slug',
     loadComponent: () => import('./features/businesses/business-detail').then((m) => m.BusinessDetailPage),
   },
+  {
+    path: 'events/:slug',
+    loadComponent: () => import('./features/events/event-detail').then((m) => m.EventDetailPage),
+  },
+  {
+    path: 'poster/business/:slug',
+    data: { kind: 'business' },
+    loadComponent: () => import('./features/poster/poster').then((m) => m.Poster),
+  },
+  {
+    path: 'poster/event/:slug',
+    data: { kind: 'event' },
+    loadComponent: () => import('./features/poster/poster').then((m) => m.Poster),
+  },
   { path: '**', redirectTo: '' },
 ];

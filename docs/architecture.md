@@ -54,6 +54,8 @@ Foundations included in the MVP:
 
 **Swagger UI:** generating an OpenAPI document with `Microsoft.AspNetCore.OpenApi` (`app.MapOpenApi()`, served at `/openapi/v1.json`) does **not** by itself provide an interactive Swagger page. For an interactive page, the implementation plan adds the `Swashbuckle.AspNetCore.SwaggerUI` package and configures it to read the generated document, for example `app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"))`, enabled in the Development environment only. OpenAPI generation itself stays with `Microsoft.AspNetCore.OpenApi`.
 
+**Festival page, QR codes and offers:** `GET /api/events/{slug}` returns an event with its published businesses. Each business and event has a printable QR page in the website. The code opens the page with `?src=qr` (for the event page, `?src=qr-<event-slug>`); the site keeps that value for the visit and sends it as the `source` of the contact click, so QR visits can be counted separately from direct web visits. A business can show an optional one-line current offer, entered by the admin; no messages are sent. A command-line report (`--click-report`) prints clicks per business, product, channel, source and day for the pilot evidence, until the admin dashboard exists.
+
 **Measuring community benefit:** the contact button goes through the API first (`GET /api/go/contact/{businessId}`). The API records the click and then forwards the visitor to the business on WhatsApp, or to its Instagram profile when the business has no WhatsApp number. This gives a count of **contact clicks** (potential customer contacts) per business and per channel. The business's WhatsApp number is never returned in API responses.
 
 > A click shows that a visitor opened WhatsApp or Instagram for that business. It does **not** prove that a message was sent, an enquiry was made or a sale occurred. Where outcomes are reported, click counts are combined with feedback from the participating business owners.
@@ -71,9 +73,10 @@ Foundations included in the MVP:
 
 **Main tables for the MVP:**
 - `Category`: `NameEn`, `NameAr`
-- `Business`: `NameEn`, `NameAr`, short URL name (slug), category, `DescriptionEn`, `DescriptionAr`, **town/area**, **service-area / delivery note** (`ServiceAreaEn`, `ServiceAreaAr`), optional WhatsApp number, optional Instagram handle (a published business needs at least one), published yes/no, **consent** (`ConsentDate`, `ConsentMethod`, optional `ConsentNote`)
+- `Business`: `NameEn`, `NameAr`, optional **current offer** (`OfferEn`, `OfferAr`),  short URL name (slug), category, `DescriptionEn`, `DescriptionAr`, **town/area**, **service-area / delivery note** (`ServiceAreaEn`, `ServiceAreaAr`), optional WhatsApp number, optional Instagram handle (a published business needs at least one), published yes/no, **consent** (`ConsentDate`, `ConsentMethod`, optional `ConsentNote`)
 - `Product`: `NameEn`, `NameAr`, `DescriptionEn`, `DescriptionAr`, optional "price from", customisable yes/no
 - `Image`
+- `Event` (for example Liwa Festival): `Slug`, `NameEn`/`NameAr`, `DescriptionEn`/`DescriptionAr`, a short note (`NoteEn`/`NoteAr`) that says what the listing means, and published yes/no. A join table `BusinessEvent` links businesses to events. **Listing a business on an event page is a pilot proposal, not a confirmed stall**, and the note says so.
 - `WhatsAppClick` (the table records clicks on either channel): business, product, time, channel (`whatsapp` or `instagram`), where the visitor came from
 
 **Bilingual content (MVP structure):** localized text is stored in simple paired columns: `NameEn`/`NameAr` and `DescriptionEn`/`DescriptionAr` (plus `ServiceAreaEn`/`ServiceAreaAr` on `Business`). English fields are required; Arabic fields are optional. The API returns the text for the requested language (for example `?lang=ar` or the `Accept-Language` header) and **falls back to English when the Arabic field is empty**. A separate translations table is not needed for the MVP. Town/area values are a fixed seeded list with English and Arabic names.
@@ -256,7 +259,8 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Product showcase with photos | Customer reviews and ratings |
 | Browse and filter by category and area; text search | Full Arabic translation across every screen (stretch goal) |
 | Contact button (WhatsApp or Instagram) that records clicks | Map view |
-| Admin login (Admin role only) and admin screens | Links to events and visitor experiences (e.g. Liwa Festival guides) |
+| Admin login (Admin role only) and admin screens | A wider events directory and visitor experiences beyond the Liwa Festival pilot page |
+| Liwa Festival pilot page, printable QR pages (QR visits counted as a source), optional offer line | Visitor registration and notifications, location-based suggestions, personalised offers and recommendations (each would need consent, a privacy notice and enough real data) |
 | Dashboard of contact clicks (potential customer contacts) | Install-to-home-screen, Flutter app |
 | Phone-friendly, English-first site with ngx-translate and explicit RTL foundations | Payments or delivery integration (deliberately left out) |
 
@@ -347,6 +351,7 @@ aldhafra-connect/
 │   │   │   ├── Products/
 │   │   │   ├── Categories/
 │   │   │   ├── ContactClicks/      # contact-click tracking (WhatsApp / Instagram) + stats
+│   │   │   ├── Events/             # event page endpoint (Liwa Festival pilot page)
 │   │   │   ├── Health/             # /health (liveness) and /health/db (database check)
 │   │   │   └── Auth/
 │   │   ├── Data/
@@ -355,7 +360,9 @@ aldhafra-connect/
 │   │   │   ├── Migrations/
 │   │   │   └── Seed/               # categories, towns, demo data
 │   │   ├── Infrastructure/
-│   │   │   └── Images/             # Cloudinary wrapper
+│   │   │   ├── Images/             # Cloudinary wrapper
+│   │   │   ├── Import/             # operator command: load a real business and its photos
+│   │   │   └── Reports/            # operator command: contact-click report
 │   │   └── appsettings.json        # no secrets here
 │   └── tests/AlDhafraConnect.Api.Tests/
 └── frontend/
@@ -367,6 +374,8 @@ aldhafra-connect/
         │   └── features/
         │       ├── home/
         │       ├── businesses/     # list, detail
+        │       ├── events/         # event page (Liwa Festival pilot)
+        │       ├── poster/         # printable QR pages
         │       └── admin/          # login, dashboard, forms
         ├── environments/           # API base URL per environment
         └── assets/i18n/            # en.json, ar.json

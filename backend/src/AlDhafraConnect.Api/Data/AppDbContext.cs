@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Image> Images => Set<Image>();
     public DbSet<WhatsAppClick> WhatsAppClicks => Set<WhatsAppClick>();
+    public DbSet<Event> Events => Set<Event>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +42,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.ServiceAreaAr).HasMaxLength(500);
             e.Property(x => x.WhatsAppNumber).HasMaxLength(20);
             e.Property(x => x.Instagram).HasMaxLength(100);
+            e.Property(x => x.OfferEn).HasMaxLength(300);
+            e.Property(x => x.OfferAr).HasMaxLength(300);
+
+            // A business can be shown on several events, and an event lists several businesses.
+            e.HasMany(x => x.Events).WithMany(x => x.Businesses).UsingEntity(j => j.ToTable("BusinessEvent"));
 
             e.Property(x => x.ConsentMethod).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.ConsentNote).HasMaxLength(500);
@@ -61,6 +67,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.ToTable(t => t.HasCheckConstraint(
                 "CK_Business_Published_Requires_Contact",
                 "NOT \"IsPublished\" OR \"WhatsAppNumber\" IS NOT NULL OR \"Instagram\" IS NOT NULL"));
+        });
+
+        modelBuilder.Entity<Event>(e =>
+        {
+            e.Property(x => x.Slug).HasMaxLength(80).IsRequired();
+            e.HasIndex(x => x.Slug).IsUnique();
+            e.Property(x => x.NameEn).HasMaxLength(150).IsRequired();
+            e.Property(x => x.NameAr).HasMaxLength(150);
+            e.Property(x => x.DescriptionEn).HasMaxLength(2000).IsRequired();
+            e.Property(x => x.DescriptionAr).HasMaxLength(2000);
+            e.Property(x => x.NoteEn).HasMaxLength(1000);
+            e.Property(x => x.NoteAr).HasMaxLength(1000);
+            e.HasData(SeedData.Events);
         });
 
         modelBuilder.Entity<Product>(e =>

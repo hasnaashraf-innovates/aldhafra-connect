@@ -135,6 +135,14 @@ namespace AlDhafraConnect.Api.Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("OfferAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("OfferEn")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("ServiceAreaAr")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -231,6 +239,70 @@ namespace AlDhafraConnect.Api.Data.Migrations
                             Id = 6,
                             NameAr = "أخرى",
                             NameEn = "Other"
+                        });
+                });
+
+            modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.Event", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DescriptionAr")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("DescriptionEn")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NoteAr")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("NoteEn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Events");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DescriptionAr = "مهرجان ليوا هو الحدث الأبرز في الظفرة ويستقطب الزوار إلى المنطقة. يساعد «الظفرة كونكت» الزوار على اكتشاف الأعمال المحلية الصغيرة والتواصل معها مباشرة، أثناء الزيارة وبعدها.",
+                            DescriptionEn = "Liwa Festival is Al Dhafra's premier event and brings many visitors to the region. Al Dhafra Connect helps visitors discover small local businesses and contact them directly, during the visit and afterwards.",
+                            IsPublished = true,
+                            NameAr = "مهرجان ليوا",
+                            NameEn = "Liwa Festival",
+                            NoteAr = "اقتراح تجريبي: الأعمال المعروضة هنا من الظنة والرويس، ويمكنها إقامة منصة بيع في المهرجان. وهي ليست بائعين مؤكدين في المهرجان. ويمكن إضافة أعمال من ليوا وسائر مناطق الظفرة بالطريقة نفسها.",
+                            NoteEn = "Pilot proposal: the businesses shown here are from Al Dhannah and Ruwais and could set up a stall at the festival. They are not confirmed festival vendors. Businesses from Liwa and other parts of Al Dhafra can be added in the same way.",
+                            Slug = "liwa-festival"
                         });
                 });
 
@@ -359,6 +431,21 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.ToTable("WhatsAppClicks");
                 });
 
+            modelBuilder.Entity("BusinessEvent", b =>
+                {
+                    b.Property<int>("BusinessesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EventsId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("BusinessesId", "EventsId");
+
+                    b.HasIndex("EventsId");
+
+                    b.ToTable("BusinessEvent", (string)null);
+                });
+
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.Business", b =>
                 {
                     b.HasOne("AlDhafraConnect.Api.Data.Entities.Area", "Area")
@@ -422,6 +509,21 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.Navigation("Business");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("BusinessEvent", b =>
+                {
+                    b.HasOne("AlDhafraConnect.Api.Data.Entities.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AlDhafraConnect.Api.Data.Entities.Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.Area", b =>

@@ -45,3 +45,12 @@ html[lang='ar'] body {
 a {
   color: var(--mat-sys-primary);
 }
+
+// Printed pages (the QR poster) show only the sheet.
+@media print {
+  mat-toolbar,
+  .footer,
+  .no-print {
+    display: none !important;
+  }
+}

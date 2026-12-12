@@ -1,14 +1,16 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
-import { BusinessDetail, BusinessQuery, BusinessSummary, LookupItem, PagedResult } from './models';
+import { Observable, map } from 'rxjs';
+import { BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, PagedResult } from './models';
+import { SourceService } from './source.service';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly language = inject(LanguageService);
+  private readonly sources = inject(SourceService);
 
   private get base(): string {
     return environment.apiUrl.replace(/\/+$/, '');
@@ -38,12 +40,26 @@ export class ApiService {
     });
   }
 
+  event(slug: string): Observable<EventDetail> {
+    return this.http.get<EventDetail>(`${this.base}/api/events/${encodeURIComponent(slug)}`, {
+      params: this.langParams(),
+    });
+  }
+
+  /** The display name of a business or an event, for printable pages. */
+  titleOf(kind: 'business' | 'event', slug: string): Observable<string> {
+    return kind === 'event'
+      ? this.event(slug).pipe(map((e) => e.name))
+      : this.business(slug).pipe(map((b) => b.name));
+  }
+
   /**
    * Full address of the tracked contact link. The API records a contact click and then sends the
    * visitor to the business on WhatsApp or Instagram.
    */
   contactLink(contactUrl: string, source: string, productId?: number): string {
-    const params = new URLSearchParams({ source });
+    // A visit that started from a QR code keeps that source, so scans can be counted.
+    const params = new URLSearchParams({ source: this.sources.resolve(source) });
     if (productId) params.set('productId', String(productId));
     return `${this.base}${contactUrl}?${params.toString()}`;
   }

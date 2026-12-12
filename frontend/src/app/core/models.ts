@@ -15,6 +15,7 @@ export interface BusinessSummary {
   serviceArea: string | null;
   imageUrl: string | null;
   productCount: number;
+  offer: string | null;
 }
 
 export interface PagedResult<T> {
@@ -41,11 +42,21 @@ export interface BusinessDetail {
   category: LookupItem;
   area: LookupItem;
   serviceArea: string | null;
+  offer: string | null;
   instagram: string | null;
   contactUrl: string | null;
   contactChannel: 'whatsapp' | 'instagram' | null;
   images: string[];
   products: ProductItem[];
+}
+
+export interface EventDetail {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  note: string | null;
+  businesses: BusinessSummary[];
 }
 
 export interface BusinessQuery {

@@ -39,6 +39,16 @@ import { Loading } from '../../shared/loading';
       </div>
     </section>
 
+    <section class="liwa">
+      <div class="page liwa-inner">
+        <div class="liwa-text">
+          <h2>{{ 'home.liwaTitle' | translate }}</h2>
+          <p>{{ 'home.liwaText' | translate }}</p>
+        </div>
+        <a mat-flat-button routerLink="/events/liwa-festival">{{ 'home.liwaButton' | translate }}</a>
+      </div>
+    </section>
+
     <div class="page">
       @if (categories().length) {
         <h2>{{ 'home.categories' | translate }}</h2>
@@ -96,6 +106,26 @@ import { Loading } from '../../shared/loading';
       flex: 1 1 260px;
       background: var(--mat-sys-surface);
       border-radius: 8px;
+    }
+    .liwa {
+      background: var(--mat-sys-surface-container);
+    }
+    .liwa-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-block: 16px;
+    }
+    .liwa-text {
+      flex: 1 1 300px;
+    }
+    .liwa-text h2 {
+      margin: 0 0 4px;
+    }
+    .liwa-text p {
+      margin: 0;
     }
     h2 {
       font: var(--mat-sys-title-large);

@@ -19,6 +19,9 @@ import { BusinessSummary } from '../core/models';
           <h3 class="name">{{ business().name }}</h3>
           <p class="meta">{{ business().category.name }} · {{ business().area.name }}</p>
           <p class="desc">{{ business().description }}</p>
+          @if (business().offer) {
+            <p class="offer">{{ business().offer }}</p>
+          }
           @if (business().productCount > 0) {
             <p class="count">
               {{
@@ -72,6 +75,14 @@ import { BusinessSummary } from '../core/models';
       line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .offer {
+      margin: 8px 0 0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font: var(--mat-sys-label-medium);
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
     }
     .count {
       margin: 8px 0 0;

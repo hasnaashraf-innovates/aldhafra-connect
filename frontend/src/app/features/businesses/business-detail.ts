@@ -60,6 +60,12 @@ import { Loading } from '../../shared/loading';
           }
         </section>
 
+        @if (b.offer) {
+          <section class="offer">
+            <strong>{{ 'detail.offer' | translate }}:</strong> {{ b.offer }}
+          </section>
+        }
+
         <section class="contact">
           @if (b.contactUrl; as contactUrl) {
             <a mat-flat-button class="contact-button" [href]="api.contactLink(contactUrl, 'profile')" target="_blank" rel="noopener">
@@ -102,6 +108,9 @@ import { Loading } from '../../shared/loading';
             </div>
           }
         </section>
+        <p class="share">
+          <a mat-stroked-button [routerLink]="['/poster/business', b.slug]">{{ 'detail.qr' | translate }}</a>
+        </p>
       }
     </div>
   `,
@@ -165,6 +174,18 @@ import { Loading } from '../../shared/loading';
     .text {
       margin: 0 0 8px;
       line-height: 1.5;
+    }
+    .offer {
+      margin-block: 16px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
+      line-height: 1.5;
+    }
+    .share {
+      margin: 24px 0 0;
+      text-align: center;
     }
     .contact {
       margin-block: 20px;

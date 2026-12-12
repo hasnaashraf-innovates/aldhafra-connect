@@ -1,3 +1,4 @@
+using AlDhafraConnect.Api.Infrastructure.Import;
 using AlDhafraConnect.Api.Features.Businesses;
 using AlDhafraConnect.Api.Features.ContactClicks;
 using AlDhafraConnect.Api.Infrastructure.Localization;
@@ -152,4 +153,34 @@ public class ContactResolverTests
     [Fact]
     public void Resolve_returns_null_when_there_is_no_usable_contact() =>
         Assert.Null(ContactResolver.Resolve(null, "not valid!", "Hello"));
+}
+
+public class CloudinaryUploaderTests
+{
+    [Fact]
+    public void Sign_matches_the_example_in_the_Cloudinary_documentation()
+    {
+        var parameters = new SortedDictionary<string, string>
+        {
+            ["eager"] = "w_400,h_300,c_pad|w_260,h_200,c_crop",
+            ["public_id"] = "sample_image",
+            ["timestamp"] = "1315060510",
+        };
+
+        Assert.Equal("bfd09f95f331f558cbd1320e67aa8d488770583e", CloudinaryUploader.Sign(parameters, "abcd"));
+    }
+
+    [Fact]
+    public void WithTransformation_adds_the_delivery_settings_after_upload()
+    {
+        var url = "https://res.cloudinary.com/demo/image/upload/v123/aldhafra-connect/x/photo.jpg";
+
+        Assert.Equal(
+            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1200/v123/aldhafra-connect/x/photo.jpg",
+            CloudinaryUploader.WithTransformation(url));
+    }
+
+    [Fact]
+    public void WithTransformation_leaves_other_addresses_alone() =>
+        Assert.Equal("https://example.com/a.jpg", CloudinaryUploader.WithTransformation("https://example.com/a.jpg"));
 }

@@ -79,6 +79,19 @@ public static class SampleDataSeeder
         var hidden = Make("unpublished", "Sample Hidden Business (not published)", null,
             "Other", "Mirfa", "Must never appear in public results.", null, "971500000004", false);
 
+        // Test offers and event links, so the event page and offer line can be tried in development.
+        bakery.OfferEn = "Sample festival offer (test data): 10% off gift boxes.";
+        bakery.OfferAr = "عرض تجريبي (بيانات اختبار): خصم ١٠٪ على صناديق الهدايا.";
+
+        var liwa = await db.Events.FirstOrDefaultAsync(e => e.Slug == "liwa-festival", ct);
+        if (liwa is not null)
+        {
+            bakery.Events = [liwa];
+            candles.Events = [liwa];
+            cosmetics.Events = [liwa];
+            hidden.Events = [liwa];
+        }
+
         db.Businesses.AddRange(bakery, candles, cosmetics, hidden);
         await db.SaveChangesAsync(ct);
         return 4;

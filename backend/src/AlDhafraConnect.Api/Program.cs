@@ -1,9 +1,12 @@
 using AlDhafraConnect.Api.Data;
 using AlDhafraConnect.Api.Features.Businesses;
 using AlDhafraConnect.Api.Features.ContactClicks;
+using AlDhafraConnect.Api.Features.Events;
 using AlDhafraConnect.Api.Features.Health;
 using AlDhafraConnect.Api.Features.Lookups;
 using AlDhafraConnect.Api.Infrastructure.Database;
+using AlDhafraConnect.Api.Infrastructure.Import;
+using AlDhafraConnect.Api.Infrastructure.Reports;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +70,59 @@ if (args.Contains(SampleDataSeeder.Argument))
     return 0;
 }
 
+// Operator helper: loads one real business (details, products, photos) from a local file that is kept
+// outside the repository, uploads its photos to Cloudinary, then exits. Outside Development it needs
+// an explicit --allow-production, because it writes to whichever database is configured.
+if (args.Contains(BusinessImporter.Argument))
+{
+    var position = Array.IndexOf(args, BusinessImporter.Argument);
+    var specPath = position + 1 < args.Length ? args[position + 1] : null;
+    if (string.IsNullOrWhiteSpace(specPath))
+    {
+        Console.Error.WriteLine($"Usage: {BusinessImporter.Argument} <path-to-business.json> [{BusinessImporter.AllowProductionArgument}]");
+        return 1;
+    }
+
+    if (!app.Environment.IsDevelopment() && !args.Contains(BusinessImporter.AllowProductionArgument))
+    {
+        Console.Error.WriteLine(
+            $"Environment is {app.Environment.EnvironmentName}. Add {BusinessImporter.AllowProductionArgument} to confirm you mean to write to this database.");
+        return 1;
+    }
+
+    Console.WriteLine($"Importing into the {app.Environment.EnvironmentName} configuration...");
+    using var importScope = app.Services.CreateScope();
+    try
+    {
+        return await BusinessImporter.RunAsync(
+            specPath,
+            importScope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            new CloudinaryUploader(app.Configuration));
+    }
+    catch (Exception ex) when (ex is InvalidOperationException or FileNotFoundException or System.Text.Json.JsonException)
+    {
+        Console.Error.WriteLine("Import stopped: " + ex.Message);
+        return 1;
+    }
+}
+
+// Operator helper: prints contact clicks per business, product, channel, source and day, then exits.
+// It only reads, so it can be pointed at any configured database.
+if (args.Contains(ClickReport.Argument))
+{
+    int? days = null;
+    var daysAt = Array.IndexOf(args, ClickReport.DaysArgument);
+    if (daysAt >= 0 && daysAt + 1 < args.Length && int.TryParse(args[daysAt + 1], out var parsed) && parsed > 0)
+    {
+        days = parsed;
+    }
+
+    using var reportScope = app.Services.CreateScope();
+    Console.WriteLine(await ClickReport.BuildAsync(
+        reportScope.ServiceProvider.GetRequiredService<AppDbContext>(), days));
+    return 0;
+}
+
 if (app.Environment.IsDevelopment())
 {
     // OpenAPI document at /openapi/v1.json, interactive Swagger UI at /swagger.
@@ -80,6 +136,7 @@ app.UseCors("Frontend");
 app.MapHealthEndpoints();
 app.MapLookupEndpoints();
 app.MapBusinessEndpoints();
+app.MapEventEndpoints();
 app.MapContactClickEndpoints();
 
 app.Run();

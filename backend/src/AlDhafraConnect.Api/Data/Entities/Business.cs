@@ -34,6 +34,13 @@ public class Business
     /// <summary>Instagram handle without the @ (for example "bouquet.scentique.candles"). Used as the contact channel when there is no WhatsApp number.</summary>
     public string? Instagram { get; set; }
 
+    /// <summary>
+    /// Optional current offer, written by the admin from what the owner says (for example a festival special).
+    /// Shown on the business page. No messages are sent.
+    /// </summary>
+    public string? OfferEn { get; set; }
+    public string? OfferAr { get; set; }
+
     public bool IsPublished { get; set; }
 
     // Consent (required before publishing)
@@ -49,4 +56,5 @@ public class Business
     public List<Product> Products { get; set; } = [];
     public List<Image> Images { get; set; } = [];
     public List<WhatsAppClick> WhatsAppClicks { get; set; } = [];
+    public List<Event> Events { get; set; } = [];
 }
