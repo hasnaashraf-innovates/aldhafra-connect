@@ -36,10 +36,10 @@ internal static class SeedData
             DescriptionAr = "مهرجان ليوا هو الحدث الأبرز في الظفرة ويستقطب الزوار إلى المنطقة. " +
                             "يساعد «الظفرة كونكت» الزوار على اكتشاف الأعمال المحلية الصغيرة والتواصل معها مباشرة، " +
                             "أثناء الزيارة وبعدها.",
-            NoteEn = "Pilot proposal: the businesses shown here are from Al Dhannah and Ruwais and could set up a stall " +
+            NoteEn = "Proposal: the businesses shown here are from Al Dhannah and could set up a stall " +
                      "at the festival. They are not confirmed festival vendors. Businesses from Liwa and other parts " +
                      "of Al Dhafra can be added in the same way.",
-            NoteAr = "اقتراح تجريبي: الأعمال المعروضة هنا من الظنة والرويس، ويمكنها إقامة منصة بيع في المهرجان. " +
+            NoteAr = "اقتراح: الأعمال المعروضة هنا من الظنة، ويمكنها إقامة منصة بيع في المهرجان. " +
                      "وهي ليست بائعين مؤكدين في المهرجان. ويمكن إضافة أعمال من ليوا وسائر مناطق الظفرة بالطريقة نفسها.",
             IsPublished = true,
         },
@@ -47,7 +47,6 @@ internal static class SeedData
 
     public static readonly Area[] Areas =
     [
-        new() { Id = 1, NameEn = "Ruwais",        NameAr = "الرويس" },
         new() { Id = 2, NameEn = "Al Dhannah",    NameAr = "الظنة" },
         new() { Id = 3, NameEn = "Ghayathi",      NameAr = "غياثي" },
         new() { Id = 4, NameEn = "Mirfa",         NameAr = "المرفأ" },

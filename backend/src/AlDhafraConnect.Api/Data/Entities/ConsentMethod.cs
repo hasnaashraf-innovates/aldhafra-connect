@@ -9,4 +9,7 @@ public enum ConsentMethod
     Written = 2,
 
     InPerson = 3,
+
+    /// <summary>Agreed by phone call; the date and a note of what was agreed are kept alongside.</summary>
+    Phone = 4,
 }

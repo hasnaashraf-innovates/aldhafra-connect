@@ -46,12 +46,6 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            NameAr = "الرويس",
-                            NameEn = "Ruwais"
-                        },
-                        new
-                        {
                             Id = 2,
                             NameAr = "الظنة",
                             NameEn = "Al Dhannah"
@@ -300,8 +294,8 @@ namespace AlDhafraConnect.Api.Data.Migrations
                             IsPublished = true,
                             NameAr = "مهرجان ليوا",
                             NameEn = "Liwa Festival",
-                            NoteAr = "اقتراح تجريبي: الأعمال المعروضة هنا من الظنة والرويس، ويمكنها إقامة منصة بيع في المهرجان. وهي ليست بائعين مؤكدين في المهرجان. ويمكن إضافة أعمال من ليوا وسائر مناطق الظفرة بالطريقة نفسها.",
-                            NoteEn = "Pilot proposal: the businesses shown here are from Al Dhannah and Ruwais and could set up a stall at the festival. They are not confirmed festival vendors. Businesses from Liwa and other parts of Al Dhafra can be added in the same way.",
+                            NoteAr = "اقتراح: الأعمال المعروضة هنا من الظنة، ويمكنها إقامة منصة بيع في المهرجان. وهي ليست بائعين مؤكدين في المهرجان. ويمكن إضافة أعمال من ليوا وسائر مناطق الظفرة بالطريقة نفسها.",
+                            NoteEn = "Proposal: the businesses shown here are from Al Dhannah and could set up a stall at the festival. They are not confirmed festival vendors. Businesses from Liwa and other parts of Al Dhafra can be added in the same way.",
                             Slug = "liwa-festival"
                         });
                 });

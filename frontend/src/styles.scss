@@ -5,45 +5,126 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$orange-palette,
+        tertiary: mat.$cyan-palette,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+
+  // Warm desert palette: sand surfaces, terracotta primary, deep teal accent.
+  --mat-sys-primary: #9a4a1c;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #ffe3cf;
+  --mat-sys-on-primary-container: #3b1600;
+  --mat-sys-tertiary: #0f6a6d;
+  --mat-sys-on-tertiary: #ffffff;
+  --mat-sys-tertiary-container: #c4f0f1;
+  --mat-sys-on-tertiary-container: #00201f;
+  --mat-sys-surface: #fcf8f1;
+  --mat-sys-background: #fcf8f1;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f8f1e5;
+  --mat-sys-surface-container: #f4ebdb;
+  --mat-sys-surface-container-high: #eee2cd;
+  --mat-sys-surface-container-highest: #e8dac2;
+  --mat-sys-on-surface: #2b2218;
+  --mat-sys-on-surface-variant: #5d5042;
+  --mat-sys-outline: #8a7a68;
+  --mat-sys-outline-variant: #dccdb5;
+
+  // Our own tokens
+  --dh-ink: #2b2218;
+  --dh-dune: #e9b872;
+  --dh-teal-deep: #0b4c4f;
+  --dh-radius: 20px;
+  --dh-shadow: 0 1px 2px rgba(60, 35, 10, 0.08), 0 8px 24px rgba(60, 35, 10, 0.08);
+  --dh-shadow-hover: 0 2px 4px rgba(60, 35, 10, 0.1), 0 16px 36px rgba(60, 35, 10, 0.16);
+  --dh-serif: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  --dh-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+  // Material bakes its font into each text style, so the styles are restated with our fonts.
+  --mat-sys-body-large: 400 1rem / 1.5rem var(--dh-sans);
+  --mat-sys-body-medium: 400 0.875rem / 1.25rem var(--dh-sans);
+  --mat-sys-body-small: 400 0.75rem / 1rem var(--dh-sans);
+  --mat-sys-label-large: 500 0.875rem / 1.25rem var(--dh-sans);
+  --mat-sys-label-medium: 500 0.75rem / 1rem var(--dh-sans);
+  --mat-sys-label-small: 500 0.6875rem / 1rem var(--dh-sans);
+  --mat-sys-title-large: 600 1.375rem / 1.75rem var(--dh-serif);
+  --mat-sys-title-medium: 500 1rem / 1.5rem var(--dh-sans);
+  --mat-sys-title-small: 500 0.875rem / 1.25rem var(--dh-sans);
+  --mat-sys-headline-large: 700 2rem / 2.5rem var(--dh-serif);
+  --mat-sys-headline-medium: 600 1.75rem / 2.25rem var(--dh-serif);
+  --mat-sys-headline-small: 600 1.5rem / 2rem var(--dh-serif);
+  --mat-sys-display-small: 600 2.25rem / 2.75rem var(--dh-serif);
+  --mat-sys-brand-font-family: var(--dh-sans);
+  --mat-sys-plain-font-family: var(--dh-sans);
+}
+
+// Arabic: use a typeface designed for Arabic letters, for both headings and body.
+html[lang='ar'] {
+  --dh-serif: 'Cairo', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+  --dh-sans: 'Cairo', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
 }
 
 body {
   color-scheme: light;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
+  font: var(--mat-sys-body-large);
   margin: 0;
   height: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
-// Arabic text reads better in a font that includes Arabic letters.
-html[lang='ar'] body {
-  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3 {
+  letter-spacing: 0;
 }
 
 // Page content column, phone-first. Logical properties keep it correct in right-to-left layouts.
 .page {
   box-sizing: border-box;
-  max-inline-size: 1100px;
+  max-inline-size: 1140px;
   margin-inline: auto;
-  padding: 16px;
+  padding: 20px 16px;
 }
 
 .state-message {
   text-align: center;
-  padding: 32px 16px;
+  padding: 40px 16px;
   color: var(--mat-sys-on-surface-variant);
 }
 
 a {
   color: var(--mat-sys-primary);
+}
+
+// Soft, pill-shaped buttons across the site.
+.mat-mdc-button-base,
+.mdc-button {
+  --mat-button-filled-container-shape: 999px;
+  --mat-button-outlined-container-shape: 999px;
+  --mat-button-text-container-shape: 999px;
+  --mat-button-protected-container-shape: 999px;
+  --mat-button-tonal-container-shape: 999px;
+}
+
+// Respect people who prefer less motion.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 // Printed pages (the QR poster) show only the sheet.

@@ -54,6 +54,8 @@ Foundations included in the MVP:
 
 **Swagger UI:** generating an OpenAPI document with `Microsoft.AspNetCore.OpenApi` (`app.MapOpenApi()`, served at `/openapi/v1.json`) does **not** by itself provide an interactive Swagger page. For an interactive page, the implementation plan adds the `Swashbuckle.AspNetCore.SwaggerUI` package and configures it to read the generated document, for example `app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"))`, enabled in the Development environment only. OpenAPI generation itself stays with `Microsoft.AspNetCore.OpenApi`.
 
+**Pilot dashboard:** `GET /api/stats/pilot?days=` returns aggregated totals only: contacts by channel, business, arrival source (festival QR code, festival page, business QR code, website) and day, the top products, and a Liwa Festival block. It counts clicks of published businesses and stores or returns no personal data. The website shows it at `/dashboard`. A contact click is a potential customer contact, not proof of a message or a sale.
+
 **Festival page, QR codes and offers:** `GET /api/events/{slug}` returns an event with its published businesses. Each business and event has a printable QR page in the website. The code opens the page with `?src=qr` (for the event page, `?src=qr-<event-slug>`); the site keeps that value for the visit and sends it as the `source` of the contact click, so QR visits can be counted separately from direct web visits. A business can show an optional one-line current offer, entered by the admin; no messages are sent. A command-line report (`--click-report`) prints clicks per business, product, channel, source and day for the pilot evidence, until the admin dashboard exists.
 
 **Measuring community benefit:** the contact button goes through the API first (`GET /api/go/contact/{businessId}`). The API records the click and then forwards the visitor to the business on WhatsApp, or to its Instagram profile when the business has no WhatsApp number. This gives a count of **contact clicks** (potential customer contacts) per business and per channel. The business's WhatsApp number is never returned in API responses.
@@ -88,7 +90,7 @@ Foundations included in the MVP:
 
 No other consent-management features are planned for the MVP.
 
-**Privacy:** many businesses are home-based. Store the **town or area** (Ruwais, Ghayathi, Mirfa, Liwa, Madinat Zayed…), **not an exact home address**, unless the owner chooses to share it. Publish a business only with the owner's consent.
+**Privacy:** many businesses are home-based. Store the **town or area** (Al Dhannah, Ghayathi, Mirfa, Liwa, Madinat Zayed…), **not an exact home address**, unless the owner chooses to share it. Publish a business only with the owner's consent.
 
 ## 4. Data access: Entity Framework Core 10 + Npgsql
 

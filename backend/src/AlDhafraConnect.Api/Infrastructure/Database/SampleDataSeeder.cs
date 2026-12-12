@@ -49,7 +49,7 @@ public static class SampleDataSeeder
         };
 
         var bakery = Make("bakery", "Sample Bakery (test data)", "مخبز تجريبي (بيانات اختبار)",
-            "Home baking & gifts", "Ruwais",
+            "Home baking & gifts", "Al Dhannah",
             "A made-up home bakery used only to test the site. Cakes, cookies and gift boxes.",
             "مخبز منزلي وهمي لاختبار الموقع فقط.", "971500000001", true);
         bakery.Products =

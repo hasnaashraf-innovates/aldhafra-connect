@@ -1,74 +1,127 @@
 import { Component, input } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BusinessSummary } from '../core/models';
 
 @Component({
   selector: 'app-business-card',
-  imports: [MatCardModule, RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe],
   template: `
-    <a class="card-link" [routerLink]="['/businesses', business().slug]">
-      <mat-card appearance="outlined" class="card">
+    <a class="card" [routerLink]="['/businesses', business().slug]">
+      <div class="media">
         @if (business().imageUrl) {
           <img class="photo" [src]="business().imageUrl" [alt]="business().name" loading="lazy" />
         } @else {
           <div class="photo placeholder" aria-hidden="true"></div>
         }
-        <mat-card-content class="body">
-          <h3 class="name">{{ business().name }}</h3>
-          <p class="meta">{{ business().category.name }} · {{ business().area.name }}</p>
-          <p class="desc">{{ business().description }}</p>
-          @if (business().offer) {
-            <p class="offer">{{ business().offer }}</p>
-          }
+        <span class="chip">{{ business().category.name }}</span>
+        @if (business().offer) {
+          <span class="ribbon">{{ business().offer }}</span>
+        }
+      </div>
+      <div class="body">
+        <h3 class="name">{{ business().name }}</h3>
+        <p class="meta">📍 {{ business().area.name }}</p>
+        <p class="desc">{{ business().description }}</p>
+        <div class="foot">
           @if (business().productCount > 0) {
-            <p class="count">
+            <span class="count">
               {{
                 (business().productCount === 1 ? 'list.productsOne' : 'list.products')
                   | translate: { count: business().productCount }
               }}
-            </p>
+            </span>
           }
-        </mat-card-content>
-      </mat-card>
+          <span class="view">{{ 'card.view' | translate }} →</span>
+        </div>
+      </div>
     </a>
   `,
   styles: `
-    .card-link {
+    :host {
       display: block;
-      text-decoration: none;
-      color: inherit;
-      block-size: 100%;
     }
     .card {
+      display: flex;
+      flex-direction: column;
       block-size: 100%;
       overflow: hidden;
+      border-radius: var(--dh-radius);
+      background: var(--mat-sys-surface-container-lowest);
+      border: 1px solid var(--mat-sys-outline-variant);
+      box-shadow: var(--dh-shadow);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--dh-shadow-hover);
+    }
+    .card:focus-visible {
+      outline: 3px solid var(--mat-sys-primary);
+      outline-offset: 2px;
+    }
+    .media {
+      position: relative;
+      overflow: hidden;
+      background: var(--mat-sys-surface-container-high);
     }
     .photo {
       display: block;
       inline-size: 100%;
       aspect-ratio: 4 / 3;
       object-fit: cover;
-      background: var(--mat-sys-surface-container-high);
+      transition: transform 0.4s ease;
+    }
+    .card:hover .photo {
+      transform: scale(1.04);
     }
     .placeholder {
       background: linear-gradient(135deg, var(--mat-sys-primary-container), var(--mat-sys-tertiary-container));
     }
+    .chip {
+      position: absolute;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--mat-sys-primary);
+      font: var(--mat-sys-label-medium);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+    .ribbon {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      padding: 8px 14px;
+      background: linear-gradient(0deg, rgba(11, 76, 79, 0.95), rgba(11, 76, 79, 0.75));
+      color: #fff;
+      font: var(--mat-sys-label-large);
+      font-weight: 600;
+    }
     .body {
-      padding-block: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px 18px 18px;
     }
     .name {
       margin: 0 0 4px;
-      font: var(--mat-sys-title-medium);
+      font: var(--mat-sys-title-large);
+      font-weight: 600;
+      line-height: 1.2;
     }
     .meta {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       font: var(--mat-sys-label-medium);
-      color: var(--mat-sys-primary);
+      color: var(--mat-sys-on-surface-variant);
     }
     .desc {
-      margin: 0;
+      margin: 0 0 14px;
+      line-height: 1.5;
       color: var(--mat-sys-on-surface-variant);
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -76,18 +129,28 @@ import { BusinessSummary } from '../core/models';
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .offer {
-      margin: 8px 0 0;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font: var(--mat-sys-label-medium);
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-block-start: auto;
+      padding-block-start: 12px;
+      border-block-start: 1px dashed var(--mat-sys-outline-variant);
     }
     .count {
-      margin: 8px 0 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
       font: var(--mat-sys-label-small);
-      color: var(--mat-sys-on-surface-variant);
+      font-weight: 600;
+    }
+    .view {
+      margin-inline-start: auto;
+      color: var(--mat-sys-primary);
+      font: var(--mat-sys-label-large);
+      font-weight: 600;
     }
   `,
 })

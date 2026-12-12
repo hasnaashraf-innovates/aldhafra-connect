@@ -99,14 +99,20 @@ const PAGE_SIZE = 12;
   `,
   styles: `
     h1 {
-      font: var(--mat-sys-headline-small);
+      font: var(--mat-sys-headline-medium);
+      font-weight: 700;
       margin: 8px 0 16px;
     }
     .filters {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
-      margin-block-end: 16px;
+      margin-block-end: 20px;
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--mat-sys-surface-container-lowest);
+      border: 1px solid var(--mat-sys-outline-variant);
+      box-shadow: var(--dh-shadow);
     }
     .actions {
       display: flex;
@@ -119,8 +125,8 @@ const PAGE_SIZE = 12;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
     }
     .more {
       text-align: center;

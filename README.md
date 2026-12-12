@@ -32,7 +32,7 @@
 
 Al Dhafra Connect is a community platform for the **Community track** of the Tatweer Hackathon – Al Dhafra. The track's challenge, *"From visitors to opportunity"*, asks how the region can turn visitor interest into lasting benefit for local people, including by connecting visitors with local producers and family businesses.
 
-The project starts from a local problem rather than from a particular technology. Before proposing anything, I interviewed small business owners in **Ruwais (Al Dhafra Region, UAE)** to learn how they find customers today and what limits their growth. The initial research and pilot focus on Ruwais; the longer-term aim is the wider Al Dhafra region.
+The project starts from a local problem rather than from a particular technology. Before proposing anything, I interviewed small business owners in **Al Dhannah (Al Dhafra Region, UAE)** to learn how they find customers today and what limits their growth. The initial research and pilot focus on Al Dhannah; the longer-term aim is the wider Al Dhafra region.
 
 ---
 
@@ -40,13 +40,13 @@ The project starts from a local problem rather than from a particular technology
 
 ### Preliminary interviews
 
-I held short interviews with three home-based or small local businesses in Ruwais:
+I held short interviews with three home-based or small local businesses in Al Dhannah:
 
 | # | Business type | How customers find them | Where customers are | Main difficulties mentioned |
 |---|---|---|---|---|
-| 1 | Baker and gift-hamper maker | Word of mouth, WhatsApp, Instagram | Mainly Ruwais; some gift-hamper enquiries and orders from Ghayathi, Mirfa and the Ruwais camp areas | Customers sometimes question homemade cake prices and may not appreciate ingredient quality, time, effort, creativity and customisation; some supplies have to come from Abu Dhabi |
-| 2 | Candle maker | WhatsApp community groups and social media (especially Instagram) | Mainly Ruwais; orders from outside Ruwais sometimes come in but are sometimes declined | Delivering outside the area is difficult; worry about scam orders; customers with limited budgets who bargain heavily |
-| 3 | Cosmetics seller | WhatsApp | Only Ruwais | Limited local market: *"Small area Ruwais is"* |
+| 1 | Baker and gift-hamper maker | Word of mouth, WhatsApp, Instagram | Mainly Al Dhannah; some gift-hamper enquiries and orders from Ghayathi, Mirfa and the Ruwais camp areas | Customers sometimes question homemade cake prices and may not appreciate ingredient quality, time, effort, creativity and customisation; some supplies have to come from Abu Dhabi |
+| 2 | Candle maker | WhatsApp community groups and social media (especially Instagram) | Mainly Al Dhannah; orders from outside Al Dhannah sometimes come in but are sometimes declined | Delivering outside the area is difficult; worry about scam orders; customers with limited budgets who bargain heavily |
+| 3 | Cosmetics seller | WhatsApp | Only Al Dhannah | Limited local market: *"Small area Ruwais is"* |
 
 **What the businesses said they want:**
 
@@ -56,7 +56,7 @@ I held short interviews with three home-based or small local businesses in Ruwai
 
 ### Emerging problem statement
 
-> Small businesses in Ruwais and Al Dhafra often depend on word of mouth, WhatsApp groups and social media to reach customers. This can limit their visibility beyond their immediate community, and some face further barriers such as limited delivery, concerns about customer trust, bargaining, or difficulty showing what their products are worth. As a result, they may not be well placed to benefit from the wider visitor opportunities across Al Dhafra.
+> Small businesses in Al Dhannah and Al Dhafra often depend on word of mouth, WhatsApp groups and social media to reach customers. This can limit their visibility beyond their immediate community, and some face further barriers such as limited delivery, concerns about customer trust, bargaining, or difficulty showing what their products are worth. As a result, they may not be well placed to benefit from the wider visitor opportunities across Al Dhafra.
 
 This is an **emerging problem supported by three preliminary interviews**, not a proven region-wide finding. It will be refined through further interviews (see [Research Limitations](#research-limitations)).
 
@@ -143,7 +143,7 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 
 **Primary users**
 - **Small and home-based businesses in Al Dhafra**, starting with categories like those interviewed (home bakers and gift-hamper makers, candle makers, cosmetics sellers).
-- **Residents** of Ruwais and the wider Al Dhafra region looking for local products and services.
+- **Residents** of Al Dhannah and the wider Al Dhafra region looking for local products and services.
 - **Visitors** to Al Dhafra, including people attending regional events such as the Liwa Festival.
 
 **Wider beneficiaries**
@@ -165,10 +165,10 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 | ✅ Done | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile, tested locally (Docker image not yet built) |
 | ✅ Done | Initial database schema (EF Core 10 migration with English/Arabic fields, consent fields, category and area seed data), applied to a development database on Neon, and a `/health/db` check |
 | ✅ Done | Public API (lookups, business list with filters and text search, business detail with products and images, contact-click redirect to WhatsApp or Instagram) and automated tests, run locally |
-| ✅ Done | Liwa Festival pilot page, printable QR-code pages (scans counted as a contact source), optional "current offer" line, a business importer (photos to Cloudinary) and a contact-click report command; run locally |
+| ✅ Done | Liwa Festival pilot page, printable QR-code pages (scans counted as a contact source), optional "current offer" line, a business importer (photos to Cloudinary) a contact-click report command, a public pilot dashboard (`/dashboard`) with a Liwa Festival section, and a warm sand-and-teal redesign; run locally |
 | ✅ Done | Production database prepared on Neon, with one pilot business loaded with its owner's consent |
 | ✅ Done | First version of the visitor-facing website (Angular): home, business list with filters and search, business profile with products and a contact button; English with Arabic translation and right-to-left layout in progress, run locally |
-| ⏳ Pending | Remaining MVP features: admin login and management, image upload from an admin area, contact-click dashboard (see [Development Roadmap](#development-roadmap)) |
+| ⏳ Pending | Remaining MVP features: admin login and management, image upload from an admin area (see [Development Roadmap](#development-roadmap)) |
 | ⏳ Pending | Hosting compatibility test, deployment pipeline and service integrations |
 | ⏳ Pending | Pilot testing with local businesses and potential customers |
 | ⏳ Pending | Final demo |
@@ -238,7 +238,7 @@ Further business interviews continue alongside development and may refine the MV
 
 ## Research Limitations
 
-The findings in this README come from **three interviews** with small businesses in Ruwais. They are early, qualitative insights, **not** statistically validated conclusions about all businesses in Al Dhafra. The interview results are reported as they were heard; the problem statement and features are proposals that will be revisited as more evidence is gathered.
+The findings in this README come from **three interviews** with small businesses in Al Dhannah. They are early, qualitative insights, **not** statistically validated conclusions about all businesses in Al Dhafra. The interview results are reported as they were heard; the problem statement and features are proposals that will be revisited as more evidence is gathered.
 
 ---
 

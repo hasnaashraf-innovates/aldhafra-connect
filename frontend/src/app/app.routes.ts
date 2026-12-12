@@ -19,6 +19,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/events/event-detail').then((m) => m.EventDetailPage),
   },
   {
+    path: 'dashboard',
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
     path: 'poster/business/:slug',
     data: { kind: 'business' },
     loadComponent: () => import('./features/poster/poster').then((m) => m.Poster),

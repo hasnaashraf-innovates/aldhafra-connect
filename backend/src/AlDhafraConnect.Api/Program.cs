@@ -4,6 +4,7 @@ using AlDhafraConnect.Api.Features.ContactClicks;
 using AlDhafraConnect.Api.Features.Events;
 using AlDhafraConnect.Api.Features.Health;
 using AlDhafraConnect.Api.Features.Lookups;
+using AlDhafraConnect.Api.Features.Stats;
 using AlDhafraConnect.Api.Infrastructure.Database;
 using AlDhafraConnect.Api.Infrastructure.Import;
 using AlDhafraConnect.Api.Infrastructure.Reports;
@@ -137,6 +138,7 @@ app.MapHealthEndpoints();
 app.MapLookupEndpoints();
 app.MapBusinessEndpoints();
 app.MapEventEndpoints();
+app.MapStatsEndpoints();
 app.MapContactClickEndpoints();
 
 app.Run();

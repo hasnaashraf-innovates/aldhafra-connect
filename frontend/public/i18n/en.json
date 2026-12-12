@@ -6,7 +6,9 @@
   "nav": {
     "home": "Home",
     "browse": "Browse businesses",
-    "language": "العربية"
+    "language": "العربية",
+    "liwa": "Liwa Festival",
+    "dashboard": "Dashboard"
   },
   "home": {
     "heroTitle": "Find local businesses in Al Dhafra",
@@ -20,7 +22,18 @@
     "demoNote": "Demo project and small pilot for the Tatweer Hackathon (Al Dhafra Community track). Businesses are listed with their owners' consent.",
     "liwaTitle": "Visiting Liwa Festival?",
     "liwaText": "Discover small local businesses from across Al Dhafra and contact them directly, during your visit and after you go home.",
-    "liwaButton": "See the Liwa Festival page"
+    "liwaButton": "See the Liwa Festival page",
+    "eyebrow": "Local businesses · Al Dhafra",
+    "liwaEyebrow": "Proposal · Liwa Festival",
+    "how": {
+      "1": "Find a business",
+      "2": "See what they offer",
+      "3": "Contact them directly",
+      "title": "How it works",
+      "1text": "Search or browse by category and area to see local work.",
+      "2text": "Open a business page for photos, products and where they deliver.",
+      "3text": "Tap the button to message the business on WhatsApp or Instagram."
+    }
   },
   "list": {
     "title": "Local businesses",
@@ -75,5 +88,40 @@
     "scan": "Scan to view and contact",
     "qrAlt": "QR code",
     "footer": "Al Dhafra Connect is a demo project and small pilot."
+  },
+  "card": {
+    "view": "View"
+  },
+  "dashboard": {
+    "eyebrow": "Pilot dashboard",
+    "title": "How people use Al Dhafra Connect",
+    "subtitle": "Counts of contact taps during the pilot, including those that started from the Liwa Festival page.",
+    "period": "Time period",
+    "periodAll": "All time",
+    "period7": "Last 7 days",
+    "period1": "Last 24 hours",
+    "honest": "A contact tap means a visitor pressed a contact button. It does not prove that a message was sent or that anything was sold. No personal details are collected.",
+    "contacts": "Contact taps",
+    "whatsapp": "WhatsApp taps",
+    "instagram": "Instagram taps",
+    "businesses": "Businesses listed",
+    "products": "Products shown",
+    "liwaNote": "A pilot proposal: these local businesses could set up a stall at the festival. They are not confirmed festival vendors.",
+    "liwaListed": "Businesses on the festival page",
+    "liwaPage": "Contacts started from the festival page",
+    "liwaQr": "Contacts started from the festival QR code",
+    "liwaAll": "Contacts to these businesses (all sources)",
+    "byArrival": "How visitors arrived",
+    "byBusiness": "Contacts by business",
+    "topProducts": "Most asked-about products",
+    "byDay": "Contacts by day",
+    "none": "No contact taps yet.",
+    "updated": "Updated",
+    "arrival": {
+      "festivalQr": "Festival QR code",
+      "festivalPage": "Festival page",
+      "businessQr": "Business QR code",
+      "direct": "Website (direct)"
+    }
   }
 }

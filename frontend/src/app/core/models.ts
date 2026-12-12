@@ -66,3 +66,37 @@ export interface BusinessQuery {
   page?: number;
   pageSize?: number;
 }
+
+export interface NameCount {
+  name: string;
+  count: number;
+}
+
+export interface DayCount {
+  day: string;
+  count: number;
+}
+
+export interface FestivalStats {
+  name: string;
+  listedBusinesses: string[];
+  contactsFromFestivalPage: number;
+  contactsFromFestivalQr: number;
+  contactsToListedBusinesses: number;
+}
+
+/** Aggregated contact taps for the pilot dashboard. A tap is a potential contact, not a confirmed message or sale. */
+export interface PilotStats {
+  generatedAt: string;
+  days: number | null;
+  publishedBusinesses: number;
+  publishedProducts: number;
+  totalContacts: number;
+  contactsWhatsApp: number;
+  contactsInstagram: number;
+  byBusiness: NameCount[];
+  topProducts: NameCount[];
+  byArrival: NameCount[];
+  byDay: DayCount[];
+  festival: FestivalStats | null;
+}

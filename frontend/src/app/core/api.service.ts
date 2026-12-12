@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 import { Observable, map } from 'rxjs';
-import { BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, PagedResult } from './models';
+import { BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, PagedResult, PilotStats } from './models';
 import { SourceService } from './source.service';
 
 @Injectable({ providedIn: 'root' })
@@ -44,6 +44,15 @@ export class ApiService {
     return this.http.get<EventDetail>(`${this.base}/api/events/${encodeURIComponent(slug)}`, {
       params: this.langParams(),
     });
+  }
+
+  /** Aggregated contact counts for the pilot dashboard. */
+  stats(days: number | null): Observable<PilotStats> {
+    let params = new HttpParams();
+    if (days) {
+      params = params.set("days", days);
+    }
+    return this.http.get<PilotStats>(`${this.base}/api/stats/pilot`, { params });
   }
 
   /** The display name of a business or an event, for printable pages. */
