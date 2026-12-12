@@ -8,7 +8,8 @@
     "browse": "Browse businesses",
     "language": "العربية",
     "liwa": "Liwa Festival",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "saved": "Saved"
   },
   "home": {
     "heroTitle": "Find local businesses in Al Dhafra",
@@ -123,5 +124,15 @@
       "businessQr": "Business QR code",
       "direct": "Website (direct)"
     }
+  },
+  "saved": {
+    "title": "Saved",
+    "note": "Saved on this phone only. Nothing is sent to us, and it will not appear on another phone or if you clear your browser data.",
+    "empty": "Nothing saved yet. Tap the heart on a business or product to keep it here.",
+    "businesses": "Saved businesses",
+    "products": "Saved products",
+    "add": "Save",
+    "remove": "Remove from saved",
+    "missing": "{{count}} saved item(s) are no longer available."
   }
 }

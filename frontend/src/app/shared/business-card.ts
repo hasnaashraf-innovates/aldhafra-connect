@@ -2,11 +2,13 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BusinessSummary } from '../core/models';
+import { HeartButton } from './heart-button';
 
 @Component({
   selector: 'app-business-card',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, HeartButton],
   template: `
+    <div class="wrap">
     <a class="card" [routerLink]="['/businesses', business().slug]">
       <div class="media">
         @if (business().imageUrl) {
@@ -36,10 +38,22 @@ import { BusinessSummary } from '../core/models';
         </div>
       </div>
     </a>
+    <span class="heart-pos"><app-heart kind="business" [slug]="business().slug" /></span>
+    </div>
   `,
   styles: `
     :host {
       display: block;
+    }
+    .wrap {
+      position: relative;
+      block-size: 100%;
+    }
+    .heart-pos {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-end: 10px;
+      z-index: 2;
     }
     .card {
       display: flex;

@@ -6,11 +6,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail } from '../../core/models';
+import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton],
   template: `
     <div class="page">
       <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
@@ -67,6 +68,7 @@ import { Loading } from '../../shared/loading';
                 <div class="products">
                   @for (p of b.products; track p.id) {
                     <article class="product">
+                      <span class="product-heart"><app-heart kind="product" [slug]="b.slug" [productId]="p.id" /></span>
                       @if (p.images.length) {
                         <img class="product-photo" [src]="p.images[0]" [alt]="p.name" loading="lazy" />
                       }
@@ -101,7 +103,10 @@ import { Loading } from '../../shared/loading';
           <aside class="side">
             <div class="info">
               <span class="chip">{{ b.category.name }}</span>
-              <h1>{{ b.name }}</h1>
+              <div class="title-row">
+                <h1>{{ b.name }}</h1>
+                <app-heart kind="business" [slug]="b.slug" />
+              </div>
               <p class="meta">📍 {{ b.area.name }}</p>
 
               @if (b.offer) {
@@ -132,6 +137,18 @@ import { Loading } from '../../shared/loading';
     </div>
   `,
   styles: `
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .product-heart {
+      position: absolute;
+      inset-block-start: 8px;
+      inset-inline-end: 8px;
+      z-index: 2;
+    }
     .back {
       display: inline-block;
       margin-block-end: 12px;
@@ -297,6 +314,7 @@ import { Loading } from '../../shared/loading';
       gap: 16px;
     }
     .product {
+      position: relative;
       display: flex;
       flex-direction: column;
       overflow: hidden;

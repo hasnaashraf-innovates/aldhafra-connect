@@ -19,6 +19,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/events/event-detail').then((m) => m.EventDetailPage),
   },
   {
+    path: 'saved',
+    loadComponent: () => import('./features/saved/saved').then((m) => m.Saved),
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },

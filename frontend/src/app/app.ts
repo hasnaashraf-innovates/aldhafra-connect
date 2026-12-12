@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from './core/language.service';
+import { SavedService } from './core/saved.service';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,7 @@ import { LanguageService } from './core/language.service';
         <nav class="nav" aria-label="Main">
           <a class="nav-link" routerLink="/businesses" routerLinkActive="active">{{ 'nav.browse' | translate }}</a>
           <a class="nav-link" routerLink="/events/liwa-festival" routerLinkActive="active">{{ 'nav.liwa' | translate }}</a>
+          <a class="nav-link" routerLink="/saved" routerLinkActive="active">♥ {{ 'nav.saved' | translate }}@if (saved.count() > 0) { ({{ saved.count() }}) }</a>
           <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">{{ 'nav.dashboard' | translate }}</a>
         </nav>
 
@@ -164,4 +166,5 @@ import { LanguageService } from './core/language.service';
 })
 export class App {
   protected readonly language = inject(LanguageService);
+  protected readonly saved = inject(SavedService);
 }
