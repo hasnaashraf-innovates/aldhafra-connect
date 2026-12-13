@@ -66,6 +66,13 @@ export class ApiService {
    * Full address of the tracked contact link. The API records a contact click and then sends the
    * visitor to the business on WhatsApp or Instagram.
    */
+  /**
+   * Where a contact button opens. On a phone it stays in the same tab, so WhatsApp or Instagram opens from it
+   * and no blank tab is left behind; on a computer it opens a new tab so the site stays open.
+   */
+  readonly contactTarget: '_self' | '_blank' =
+    typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? '_self' : '_blank';
+
   contactLink(contactUrl: string, source: string, productId?: number): string {
     // A visit that started from a QR code keeps that source, so scans can be counted.
     const params = new URLSearchParams({ source: this.sources.resolve(source) });

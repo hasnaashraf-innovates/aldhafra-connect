@@ -7,12 +7,13 @@ import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail } from '../../core/models';
 import { OwnerOffer } from './owner-offer';
+import { Gallery } from '../../shared/gallery';
 import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery],
   template: `
     <div class="page">
       <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
@@ -30,24 +31,7 @@ import { Loading } from '../../shared/loading';
         <div class="layout">
           <div class="main">
             @if (b.images.length) {
-              <div class="gallery">
-                <img class="hero-photo" [src]="selectedImage() ?? b.images[0]" [alt]="b.name" />
-                @if (b.images.length > 1) {
-                  <div class="thumbs">
-                    @for (img of b.images; track img) {
-                      <button
-                        type="button"
-                        class="thumb"
-                        [class.active]="(selectedImage() ?? b.images[0]) === img"
-                        (click)="selectedImage.set(img)"
-                        [attr.aria-label]="b.name"
-                      >
-                        <img [src]="img" alt="" loading="lazy" />
-                      </button>
-                    }
-                  </div>
-                }
-              </div>
+              <app-gallery [images]="b.images" [alt]="b.name" />
             }
 
             <section class="block">
@@ -85,7 +69,7 @@ import { Loading } from '../../shared/loading';
                           }
                         </div>
                         @if (b.contactUrl; as contactUrl) {
-                          <a class="ask" [href]="api.contactLink(contactUrl, 'product', p.id)" target="_blank" rel="noopener">
+                          <a class="ask" [href]="api.contactLink(contactUrl, 'product', p.id)" [attr.target]="api.contactTarget" rel="noopener">
                             {{ 'detail.askAbout' | translate }}
                           </a>
                         }
@@ -122,7 +106,7 @@ import { Loading } from '../../shared/loading';
                   class="contact-button"
                   [class.instagram]="b.contactChannel === 'instagram'"
                   [href]="api.contactLink(contactUrl, 'profile')"
-                  target="_blank"
+                  [attr.target]="api.contactTarget"
                   rel="noopener"
                 >
                   {{ (b.contactChannel === 'instagram' ? 'detail.contactInstagram' : 'detail.contactWhatsapp') | translate }}
@@ -203,52 +187,6 @@ import { Loading } from '../../shared/loading';
     .meta {
       margin: 0 0 16px;
       color: var(--mat-sys-on-surface-variant);
-    }
-    .gallery {
-      margin-block-end: 8px;
-    }
-    .hero-photo {
-      display: block;
-      inline-size: 100%;
-      aspect-ratio: 4 / 3;
-      max-block-size: 520px;
-      object-fit: cover;
-      border-radius: 24px;
-      box-shadow: var(--dh-shadow);
-      background: var(--mat-sys-surface-container-high);
-    }
-    .thumbs {
-      display: flex;
-      gap: 8px;
-      margin-block-start: 10px;
-      overflow-x: auto;
-      padding-block: 2px 6px;
-    }
-    .thumb {
-      flex: 0 0 auto;
-      inline-size: 68px;
-      block-size: 68px;
-      padding: 0;
-      border: 3px solid transparent;
-      border-radius: 14px;
-      overflow: hidden;
-      cursor: pointer;
-      background: none;
-      opacity: 0.75;
-      transition: opacity 0.15s, border-color 0.15s;
-    }
-    .thumb:hover {
-      opacity: 1;
-    }
-    .thumb.active {
-      border-color: var(--mat-sys-primary);
-      opacity: 1;
-    }
-    .thumb img {
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-      display: block;
     }
     .block {
       margin-block-start: 28px;
@@ -398,7 +336,6 @@ export class BusinessDetailPage {
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
 
   protected readonly business = signal<BusinessDetail | null>(null);
-  protected readonly selectedImage = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly notFound = signal(false);

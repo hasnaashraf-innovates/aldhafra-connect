@@ -143,5 +143,9 @@
   },
   "offer": {
     "title": "What I offer"
+  },
+  "gallery": {
+    "prev": "Previous photo",
+    "next": "Next photo"
   }
 }
