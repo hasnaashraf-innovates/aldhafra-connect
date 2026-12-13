@@ -6,12 +6,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail } from '../../core/models';
+import { OwnerOffer } from './owner-offer';
 import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer],
   template: `
     <div class="page">
       <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
@@ -130,6 +131,8 @@ import { Loading } from '../../shared/loading';
               } @else {
                 <p class="note">{{ 'detail.contactUnavailable' | translate }}</p>
               }
+
+              <app-owner-offer [slug]="b.slug" />
             </div>
           </aside>
         </div>

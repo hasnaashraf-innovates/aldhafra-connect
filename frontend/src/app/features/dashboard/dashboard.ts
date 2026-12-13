@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
+import { OwnerVoices } from './owner-voices';
 import { NameCount, PilotStats } from '../../core/models';
 import { Loading } from '../../shared/loading';
 
@@ -19,7 +20,7 @@ interface Period {
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, RouterLink, MatButtonModule, TranslatePipe, Loading],
+  imports: [DatePipe, RouterLink, MatButtonModule, TranslatePipe, Loading, OwnerVoices],
   template: `
     <div class="page">
       <header class="head">
@@ -105,6 +106,8 @@ interface Period {
             <a class="liwa-link" routerLink="/events/liwa-festival">{{ 'home.liwaButton' | translate }} →</a>
           </section>
         }
+
+        <app-owner-voices />
 
         <div class="panels">
           <section class="panel">

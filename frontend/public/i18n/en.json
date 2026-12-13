@@ -134,5 +134,14 @@
     "add": "Save",
     "remove": "Remove from saved",
     "missing": "{{count}} saved item(s) are no longer available."
+  },
+  "voices": {
+    "title": "Owner voices",
+    "sub": "In their own words, shared with their permission.",
+    "note": "A comment is one owner’s opinion. It is not a test result or proof of sales.",
+    "watch": "Watch the video"
+  },
+  "offer": {
+    "title": "What I offer"
   }
 }
