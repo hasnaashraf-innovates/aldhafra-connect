@@ -4,6 +4,8 @@
 **Document status:** Selected architecture for the MVP
 **Last updated:** 15 December 2026
 
+> **Main use case: the Liwa Festival.** The architecture is built so that a visitor can scan a festival QR code, open the Liwa Festival page, find local businesses and contact them directly, and so that every contact is counted with how the visitor arrived (festival page or festival QR code).
+
 > **Demo-only MVP.** Al Dhafra Connect is being built as a hackathon demonstration and pilot. It is not a commercial production service. The hosting setup below is designed for a demo and a small pilot group of businesses, not for high traffic or guaranteed uptime.
 
 > This document records the selected technology choices and architecture. Parts of it describe the **planned** design, so the table below shows what is built today. The README describes what works from a visitor's point of view.

@@ -20,7 +20,7 @@ This is a demo and small pilot. Testers used the live site, https://aldhafra-con
 | # | Date | Tester role | Based in | Device and browser | What they tried | What worked | What failed or confused them | What I learned / changed |
 |---|------|-------------|----------|--------------------|-----------------|-------------|------------------------------|--------------------------|
 | 1 | 2026-12-13 | Senior engineer, refining industry | Al Dhannah, Abu Dhabi | iPhone, Safari | Used the live site on an iPhone, including the contact button | The site loaded | The contact button did not open WhatsApp in Safari and a blank page appeared (the temporary API address in use that evening had lapsed). He also wanted to swipe through the photos, and said a WhatsApp enquiry about a product should name the product so the owner knows what is being asked. | Contact buttons now open in the same tab on phones, a swipe photo gallery was added, the API moved to a stable address, and product enquiries now name the product and include a link with its photo. Needs a re-test on an iPhone. |
-| 2 | | | | | | | | |
+| 2 | 2026-12-14 | Artist and entrepreneur (owner of a listed business) | Al Dhannah | Android phone, Chrome | Used the site on her own phone, including asking a business about a product on Instagram | Her overall feedback was good | An information request on Instagram should land directly in an Instagram message to the business, not on its profile page. | Instagram contact now opens the business's Instagram message chat directly. Instagram cannot pre-fill text, so the product message is copied for the visitor to paste into the chat. |
 | 3 | | | | | | | | |
 
 ## Summary for submission

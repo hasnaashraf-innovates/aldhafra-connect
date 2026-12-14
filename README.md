@@ -1,13 +1,13 @@
 # Al Dhafra Connect
 
-> A digital platform connecting Al Dhafra's small businesses with residents and visitors by showcasing local products and services, improving business visibility, and creating new opportunities for local entrepreneurs.
+> A digital platform that helps visitors to Al Dhafra, starting with visitors to the **Liwa Festival**, discover small local businesses and contact them directly, so that a visit turns into lasting opportunity for local entrepreneurs.
 
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
 **Status:** 🟢 Working demo and small pilot, live. The website and the API are deployed, four real Al Dhannah businesses are listed with their owners' consent, and testing with real people has started (see [Testing](#testing)).
 
-**Live demo:** https://aldhafra-connect.pages.dev
+**Live demo:** https://aldhafra-connect.pages.dev (the Liwa Festival page is at `/events/liwa-festival`)
 
 > **Hackathon demo and small pilot.** Al Dhafra Connect is built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
@@ -18,24 +18,27 @@
 1. [Overview](#overview)
 2. [Problem Being Addressed](#problem-being-addressed)
 3. [Proposed Solution](#proposed-solution)
-4. [What Works Today](#what-works-today)
-5. [How Contact Counting Works](#how-contact-counting-works)
-6. [Technology Stack](#technology-stack)
-7. [Language Support](#language-support)
-8. [Privacy and Consent](#privacy-and-consent)
-9. [Testing](#testing)
-10. [Target Users and Beneficiaries](#target-users-and-beneficiaries)
-11. [Project Status](#project-status)
-12. [Future Work](#future-work)
-13. [Repository Structure](#repository-structure)
-14. [Run It Locally](#run-it-locally)
-15. [Research Limitations](#research-limitations)
+4. [Liwa Festival: Who Gains and Proof It Works](#liwa-festival-who-gains-and-proof-it-works)
+5. [What Works Today](#what-works-today)
+6. [How Contact Counting Works](#how-contact-counting-works)
+7. [Technology Stack](#technology-stack)
+8. [Language Support](#language-support)
+9. [Privacy and Consent](#privacy-and-consent)
+10. [Testing](#testing)
+11. [Target Users and Beneficiaries](#target-users-and-beneficiaries)
+12. [Project Status](#project-status)
+13. [Future Work](#future-work)
+14. [Repository Structure](#repository-structure)
+15. [Run It Locally](#run-it-locally)
+16. [Research Limitations](#research-limitations)
 
 ---
 
 ## Overview
 
 Al Dhafra Connect is a community platform for the **Community track** of the Tatweer Hackathon – Al Dhafra. The track's challenge, *"From visitors to opportunity"*, asks how the region can turn visitor interest into lasting benefit for local people, including by connecting visitors with local producers and family businesses.
+
+The **Liwa Festival** is the region's premier visitor event, and it is the main setting for this project: it brings many visitors to Al Dhafra for a few days, and the question is how some of that interest can reach the small local businesses who live and work here, during the visit and after visitors go home.
 
 The project starts from a local problem rather than from a particular technology. Before proposing anything, I interviewed small business owners in **Al Dhannah (Al Dhafra Region, UAE)** to learn how they find customers today and what limits their growth. The initial research and pilot focus on Al Dhannah; the longer-term aim is the wider Al Dhafra region.
 
@@ -76,7 +79,26 @@ Al Dhafra Connect is a mobile-first website that helps small local businesses be
 - **Simple for business owners.** For the pilot, the project owner sets up and updates each business profile on the owner's behalf, with the owner's consent. Owners do not need to learn a new system.
 - **Honest about each business's limits.** Each profile states its service area or delivery note. The platform does not promise delivery or services a business cannot provide.
 - **Additive, not a replacement.** Customers are sent to the business's existing WhatsApp or Instagram rather than to a new ordering system.
+- **Built around the Liwa Festival.** The festival page and QR codes are the main way a visitor meets the local businesses, and the contact counts show how much interest the festival brought.
 - **Focused on visitors.** Local offerings are presented so that visitors to the region can discover them, in line with the *"From visitors to opportunity"* challenge.
+
+---
+
+## Liwa Festival: Who Gains and Proof It Works
+
+The challenge, *"From visitors to opportunity"*, asks who in Al Dhafra gains, what they gain, and how we know it works.
+
+| Who gains | What they gain |
+|---|---|
+| **Small and home-based business owners** in Al Dhannah | Visitors can find them, see their work and message them directly on WhatsApp or Instagram, at the festival and afterwards |
+| **Festival visitors** | An easy way to discover local products and services during the visit and to keep in touch after going home, with nothing to install and no account |
+| **The Al Dhafra community** | More of the visitor interest stays with local people |
+
+**Proof that it works.** Every contact tap is counted with how the visitor arrived: from the festival page or from a festival QR code. The pilot dashboard shows these counts, including the festival QR taps for each business. Real testers have used the site and their findings led to fixes (see [Testing](#testing)). Two limits are stated plainly:
+- A contact tap shows that a visitor pressed a contact button. It does not prove that a message was sent or that anything was sold.
+- The contact taps recorded so far come from development tests and the first testers, not from public use at the festival.
+
+The listed businesses are a **pilot proposal**: they could set up a stall at the festival. They are not confirmed festival vendors.
 
 ---
 
@@ -84,15 +106,15 @@ Al Dhafra Connect is a mobile-first website that helps small local businesses be
 
 The working core is a mobile-first website that a visitor can use without an account or an install.
 
-**For visitors and residents (public, no login):**
+**For visitors and residents (public, no login). The Liwa Festival page is the main entry point:**
+- **Liwa Festival pilot page:** presents the local businesses to festival visitors. It states plainly that they are a **pilot proposal** (they could set up a stall) and are not confirmed festival vendors.
+- **QR codes:** a printable festival QR code, and a printable QR for each business listed on the festival page. A visitor who scans a code and then taps a contact button is counted as coming from the festival QR code.
 - **Business profiles:** name, category, description, area, a service-area or delivery note, and a **swipeable photo gallery** (swipe, arrows, thumbnails).
 - **Products with photos:** product name, description, optional "price from", and whether it can be customised.
 - **Browse and search:** filter by category and area (categories are alphabetical, with "Other" last), and search text across businesses and products.
 - **Direct contact:** a button opens the business's **WhatsApp** chat, or its **Instagram** chat when it has no WhatsApp number. On phones the link opens in the same tab, so it works in Safari on iPhone.
 - **Product enquiries:** "Ask about this" on a product starts a WhatsApp message that **names the product** and carries a link to a small preview page with the product's photo. Instagram cannot pre-fill text, so the message is copied for the visitor to paste into the chat.
 - **Saved (heart):** save businesses and products on the visitor's own device. Nothing is sent to the server.
-- **Liwa Festival pilot page:** presents the local businesses to festival visitors. It states plainly that they are a **pilot proposal** (they could set up a stall) and are not confirmed festival vendors.
-- **QR codes:** a printable festival QR code, and a printable QR for each business listed on the festival page. A visitor who scans a code and then taps a contact button is counted as coming from the festival QR code.
 - **Owner words, with permission:** a short "What I offer" note on a business page, and an *Owner voices* section on the dashboard with owners' comments and a short video. Each is shown only with the owner's approval.
 - **English and Arabic:** a language switch with right-to-left layout (see [Language Support](#language-support)).
 
