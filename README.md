@@ -5,9 +5,11 @@
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
-**Status:** 🟡 Architecture selected, MVP planned. Development has started: **the backend (public API and database schema) and a first version of the visitor-facing website run locally; the website has been uploaded to Cloudflare Pages but is not yet connected to a live API.**
+**Status:** 🟢 Working demo and small pilot, live. The website and the API are deployed, four real Al Dhannah businesses are listed with their owners' consent, and testing with real people has started (see [Testing](#testing)).
 
-> **Hackathon demo and small pilot.** Al Dhafra Connect is being built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
+**Live demo:** https://aldhafra-connect.pages.dev
+
+> **Hackathon demo and small pilot.** Al Dhafra Connect is built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
 ---
 
@@ -16,15 +18,18 @@
 1. [Overview](#overview)
 2. [Problem Being Addressed](#problem-being-addressed)
 3. [Proposed Solution](#proposed-solution)
-4. [MVP Features](#mvp-features)
-5. [Technology Stack](#technology-stack)
-6. [Language Support](#language-support)
-7. [Privacy and Consent](#privacy-and-consent)
-8. [Target Users and Beneficiaries](#target-users-and-beneficiaries)
-9. [Project Status](#project-status)
-10. [Repository Structure](#repository-structure)
-11. [Development Roadmap](#development-roadmap)
-12. [Research Limitations](#research-limitations)
+4. [What Works Today](#what-works-today)
+5. [How Contact Counting Works](#how-contact-counting-works)
+6. [Technology Stack](#technology-stack)
+7. [Language Support](#language-support)
+8. [Privacy and Consent](#privacy-and-consent)
+9. [Testing](#testing)
+10. [Target Users and Beneficiaries](#target-users-and-beneficiaries)
+11. [Project Status](#project-status)
+12. [Future Work](#future-work)
+13. [Repository Structure](#repository-structure)
+14. [Run It Locally](#run-it-locally)
+15. [Research Limitations](#research-limitations)
 
 ---
 
@@ -68,81 +73,101 @@ Al Dhafra Connect is a mobile-first website that helps small local businesses be
 
 **Design principles:**
 
-- **Simple for business owners.** For the pilot, the admin sets up and updates each business profile on the owner's behalf, with the owner's consent. Owners do not need to learn a new system.
+- **Simple for business owners.** For the pilot, the project owner sets up and updates each business profile on the owner's behalf, with the owner's consent. Owners do not need to learn a new system.
 - **Honest about each business's limits.** Each profile states its service area or delivery note. The platform does not promise delivery or services a business cannot provide.
 - **Additive, not a replacement.** Customers are sent to the business's existing WhatsApp or Instagram rather than to a new ordering system.
 - **Focused on visitors.** Local offerings are presented so that visitors to the region can discover them, in line with the *"From visitors to opportunity"* challenge.
 
 ---
 
-## MVP Features
+## What Works Today
 
-> ⚠️ **Partly built.** The MVP scope below follows the selected architecture; [Project Status](#project-status) shows what exists today. It may be refined after further interviews.
+The working core is a mobile-first website that a visitor can use without an account or an install.
 
-**Public (no login needed):**
-- **Business profiles:** name, category, description, town/area, service-area or delivery note, and a WhatsApp or Instagram contact.
-- **Product showcase with photos:** product name, description, optional "price from", and whether it can be customised.
-- **Browse and filter** businesses by category and area.
-- **Text search** across businesses and products.
-- **Contact button** (WhatsApp, or Instagram when a business has no WhatsApp number) that records a **contact click** before opening the chat or profile.
-- **Liwa Festival pilot page:** a page that presents local businesses to festival visitors. It states plainly that the businesses shown are a pilot proposal (they could set up a stall) and are not confirmed festival vendors.
-- **QR codes:** a printable QR page for each business and for the festival page. A scan opens the page, and the contact clicks that follow are counted as coming from a QR code.
-- **Current offer** (optional): a short offer line on a business page, entered by the admin from what the owner says. No messages are sent.
+**For visitors and residents (public, no login):**
+- **Business profiles:** name, category, description, area, a service-area or delivery note, and a **swipeable photo gallery** (swipe, arrows, thumbnails).
+- **Products with photos:** product name, description, optional "price from", and whether it can be customised.
+- **Browse and search:** filter by category and area (categories are alphabetical, with "Other" last), and search text across businesses and products.
+- **Direct contact:** a button opens the business's **WhatsApp** chat, or its **Instagram** chat when it has no WhatsApp number. On phones the link opens in the same tab, so it works in Safari on iPhone.
+- **Product enquiries:** "Ask about this" on a product starts a WhatsApp message that **names the product** and carries a link to a small preview page with the product's photo. Instagram cannot pre-fill text, so the message is copied for the visitor to paste into the chat.
+- **Saved (heart):** save businesses and products on the visitor's own device. Nothing is sent to the server.
+- **Liwa Festival pilot page:** presents the local businesses to festival visitors. It states plainly that they are a **pilot proposal** (they could set up a stall) and are not confirmed festival vendors.
+- **QR codes:** a printable festival QR code, and a printable QR for each business listed on the festival page. A visitor who scans a code and then taps a contact button is counted as coming from the festival QR code.
+- **Owner words, with permission:** a short "What I offer" note on a business page, and an *Owner voices* section on the dashboard with owners' comments and a short video. Each is shown only with the owner's approval.
+- **English and Arabic:** a language switch with right-to-left layout (see [Language Support](#language-support)).
 
-**Admin:**
-- **Admin login** (Admin role only).
-- **Manage businesses and products:** add, edit, upload photos, publish and unpublish, with the owner's consent recorded.
-- **Dashboard of contact clicks** per business. For the pilot, a command-line click report (per business, product, channel and source) is already available; the dashboard itself is still planned.
+**Pilot dashboard (`/dashboard`, public):**
+- Contact taps for **All time, Last 7 days and Today** (today means since midnight UAE time), by channel (WhatsApp or Instagram), business, product, how the visitor arrived, and day.
+- A **Liwa Festival section:** businesses listed, contact taps that started from the festival page, taps that started from the festival QR code, and the festival QR taps for each business.
+- A single line shows how many businesses and products are listed now (this does not change with the period).
 
-> A contact click shows that a visitor opened WhatsApp or Instagram for a business (a *potential customer contact*). It does **not** prove that a message was sent or a sale took place. Any reported outcomes will combine click counts with feedback from the participating businesses.
+**Operator tools (command line):** an importer that loads one real business from a local file and uploads its photos, a click report, and a sample-data command that works only in development.
 
-**Deferred beyond the MVP:** business-owner login and self-service editing, customer reviews and ratings, map view, a wider events directory and visitor experiences beyond the Liwa Festival pilot page, and an installable or native mobile app.
-**Deliberately out of scope:** online payments and delivery integration.
+> A **contact tap** shows that a visitor pressed a contact button (a *potential customer contact*). It does **not** prove that a message was sent or that anything was sold. No personal details are collected.
+
+---
+
+## How Contact Counting Works
+
+1. The contact button points to the API, not directly to WhatsApp: `GET /api/go/contact/{businessId}` (with an optional product and a source).
+2. The API records one row (business, optional product, channel, source, time) and then redirects the visitor to WhatsApp or Instagram. **The business's phone number is never returned in an API response.**
+3. The *source* comes from how the visitor arrived: a festival QR code (`?src=qr-liwa-festival`), the festival page, a business QR code, or the website directly. The site remembers it for the visit.
+4. `GET /api/stats/pilot` returns totals only, by period, so the dashboard holds no visitor data.
 
 ---
 
 ## Technology Stack
 
-Selected for the MVP. The full reasoning, system diagram, deployment pipeline, hosting limitations and fallbacks are in **[docs/architecture.md](docs/architecture.md)**, which is the source of truth for technical decisions.
+The reasoning, system diagram, deployment notes and fallbacks are in **[docs/architecture.md](docs/architecture.md)**.
 
 | Layer | Choice |
 |---|---|
-| Frontend | Angular + Angular Material + ngx-translate, mobile-first |
+| Frontend | Angular 22 (standalone components and signals) + Angular Material + ngx-translate, mobile-first |
 | Backend | ASP.NET Core 10 Web API on .NET 10 (LTS): single project organised by feature, REST, OpenAPI |
 | Data access | EF Core 10 + Npgsql (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.x) |
 | Database | PostgreSQL on Neon |
-| Images | Cloudinary |
-| Authentication | ASP.NET Core Identity + JWT, **Admin role only for the MVP**; visitors browse without an account |
-| Customer contact | WhatsApp click-to-chat links (or the Instagram profile), routed through the API to record contact clicks |
-| Hosting | Cloudflare Pages (frontend) + Back4app Containers (API, in Docker), **subject to compatibility testing** (see [docs/architecture.md](docs/architecture.md)) |
-| CI/CD | GitHub Actions |
+| Images and video | Cloudinary |
+| Customer contact | WhatsApp click-to-chat links, or an Instagram chat link, routed through the API to record contact taps |
+| Hosting | Cloudflare Pages (website) and Back4app Containers (API, in Docker, built from this repository's `main` branch) |
+| Tests | xUnit (94 automated backend tests) |
 
-> The API host may sleep after a period of inactivity, so the first request after a quiet period can take up to about a minute.
+Authentication and CI/CD are described in [docs/architecture.md](docs/architecture.md) but are **not built yet** (see [Future Work](#future-work)); builds and deployments are currently started by hand.
 
 ---
 
 ## Language Support
 
-- The MVP is **English-first**.
-- **Translation (ngx-translate) and right-to-left (RTL) foundations are set up from day one**, so Arabic can be added without reworking screens. RTL layout is implemented explicitly, not assumed.
+- The site is **English-first**, with an Arabic version and right-to-left (RTL) layout.
+- Translation (ngx-translate) and RTL are in place for the main screens: navigation, home, categories, business pages, the festival page, Saved, the dashboard and QR pages.
 - Business, product and category content has separate English and Arabic fields; Arabic is optional and falls back to English.
-- **Full Arabic translation of every screen is a stretch goal.**
+- **The Arabic text has not yet been reviewed by a native speaker**, and full Arabic coverage of every screen is a stretch goal.
 
 ---
 
 ## Privacy and Consent
 
-- A business is **published only with the owner's consent**, recorded with the date and method (for example WhatsApp or written confirmation).
-- Profiles show the **town or area by default, not an exact home address**, because many participating businesses are home-based. An exact location is shown only if the owner chooses to share it.
-- Visitors do not need an account, and no visitor personal data is required to browse.
-- Secrets such as connection strings and API keys are never committed to this public repository.
+- A business is **published only with the owner's consent**, recorded with the date and method.
+- Owners' photos, comments, "What I offer" notes and videos are shown only with the owner's approval.
+- Profiles show the **town or area, not an exact home address**, because many participating businesses are home-based.
+- Visitors do not need an account. The only data recorded is a contact tap (business, product, channel, source, time). No name, phone number or other personal detail of a visitor is collected.
+- Saved items stay on the visitor's own device.
+- Business phone numbers are stored only in the database and are never returned by the API or committed to this repository.
+- Real business data, photos and consent records are kept outside this public repository. Secrets such as connection strings and API keys are never committed; they are held in .NET user-secrets locally and in the host's environment variables.
+
+---
+
+## Testing
+
+- **Automated:** 94 xUnit tests cover contact links, the click report, the pilot statistics (including the Liwa Festival figures and the UAE-midnight "Today" period), the health endpoints and the database connection-string conversion.
+- **Real people:** testing sessions are recorded in **[docs/testing/testing-log.md](docs/testing/testing-log.md)**: who tried it (a role, no full names), what worked, what failed and what changed because of it. Failures are recorded as well as successes.
+- **What testing changed so far:** a tester on an iPhone found that the contact button did not open WhatsApp in Safari and that a blank page appeared. This led to same-tab contact links on phones, a swipe photo gallery, a stable API address, and product-named WhatsApp enquiries.
 
 ---
 
 ## Target Users and Beneficiaries
 
 **Primary users**
-- **Small and home-based businesses in Al Dhafra**, starting with categories like those interviewed (home bakers and gift-hamper makers, candle makers, cosmetics sellers).
+- **Small and home-based businesses in Al Dhafra**, starting with Al Dhannah (the pilot lists a candle maker, a calligraphy and henna artist with two pages, and a herbal care maker).
 - **Residents** of Al Dhannah and the wider Al Dhafra region looking for local products and services.
 - **Visitors** to Al Dhafra, including people attending regional events such as the Liwa Festival.
 
@@ -158,56 +183,74 @@ Selected for the MVP. The full reasoning, system diagram, deployment pipeline, h
 |---|---|
 | ✅ Done | Registered for the Tatweer Hackathon – Al Dhafra (Community track) and reviewed the challenge brief |
 | ✅ Done | Three preliminary business interviews and an emerging problem statement |
-| ✅ Done | Project README |
 | ✅ Done | Architecture selected and documented ([docs/architecture.md](docs/architecture.md)) |
-| ⏳ Pending | Further interviews to validate the problem and refine the MVP scope |
-| ⏳ Pending | UI wireframes |
-| ✅ Done | Backend foundation: .NET 10 API project, `/health` endpoint, OpenAPI/Swagger UI and Dockerfile, tested locally (Docker image not yet built) |
-| ✅ Done | Initial database schema (EF Core 10 migration with English/Arabic fields, consent fields, category and area seed data), applied to a development database on Neon, and a `/health/db` check |
-| ✅ Done | Public API (lookups, business list with filters and text search, business detail with products and images, contact-click redirect to WhatsApp or Instagram) and automated tests, run locally |
-| ✅ Done | Liwa Festival pilot page, printable QR-code pages (scans counted as a contact source), optional "current offer" line, a business importer (photos to Cloudinary) a contact-click report command, a public pilot dashboard (`/dashboard`) with a Liwa Festival section, a warm sand-and-teal redesign, and a heart to save businesses and products on the visitor's own device (no account needed); run locally |
-| ✅ Done | Production database prepared on Neon, with one pilot business loaded with its owner's consent |
-| ✅ Done | First version of the visitor-facing website (Angular): home, business list with filters and search, business profile with products and a contact button; English with Arabic translation and right-to-left layout in progress, run locally |
-| ⏳ Pending | Remaining MVP features: admin login and management, image upload from an admin area (see [Development Roadmap](#development-roadmap)) |
-| ⏳ Pending | Hosting compatibility test, deployment pipeline and service integrations |
-| ⏳ Pending | Pilot testing with local businesses and potential customers |
-| ⏳ Pending | Final demo |
+| ✅ Done | Backend: .NET 10 API, health checks, OpenAPI and Swagger UI (Development), Dockerfile; deployed on Back4app |
+| ✅ Done | Database schema (EF Core 10 migrations, English and Arabic fields, consent fields, category and area seed data) on Neon, with a separate development database holding clearly labelled test data |
+| ✅ Done | Public API: lookups, business list with filters and search, business detail, tracked contact link, event page, product preview page, pilot statistics |
+| ✅ Done | Website (Angular), deployed on Cloudflare Pages: home, business list, business profile with gallery, Saved, Liwa Festival page, QR pages, pilot dashboard, English and Arabic |
+| ✅ Done | Four real, consented businesses loaded, with photos on Cloudinary |
+| ✅ Done | Owner comments and a short owner video, shown with permission |
+| ✅ Done | 94 automated backend tests |
+| 🟡 In progress | Testing sessions with real people ([testing log](docs/testing/testing-log.md)) |
+| ⏳ Pending | Native-speaker review of the Arabic text |
+| ⏳ Pending | Admin login and management screens, and the automated build and deployment pipeline (see [Future Work](#future-work)) |
 
-**The API is not deployed yet, and there is no deployment pipeline or admin area.** The website has been uploaded to Cloudflare Pages but is not yet connected to a live API. Photos for the pilot business are uploaded to Cloudinary by an operator command. Development and testing use a separate development database with clearly labelled test data; the production database holds only real, consented listings. The technology choices above describe the selected architecture and planned MVP.
+---
+
+## Future Work
+
+Not built yet, in rough order:
+
+1. **Login for entrepreneurs and customers.** Owners would sign in to see a dashboard of only their own business's taps and to manage their own profile; customers could keep their saved items across devices.
+2. **Admin login and management screens.** Today the project owner adds each business on the owner's behalf, with consent, using the importer command.
+3. **Automated build and deployment** with GitHub Actions (build, test, deploy, smoke test), as described in [docs/architecture.md](docs/architecture.md).
+4. **More from the festival idea:** visitor registration and notifications, location-based suggestions, birthday offers and personalised recommendations. Each would need visitor consent, a privacy notice and enough real data first.
+5. **Reviews and ratings, a map view, and an installable app.** Online payments and delivery integration are deliberately out of scope.
 
 ---
 
 ## Repository Structure
-
-Current contents of this repository:
 
 ```
 aldhafra-connect/
 ├── README.md                          # this file
 ├── .gitignore
 ├── docs/
-│   └── architecture.md                # selected technical architecture (source of truth)
-└── backend/
-    ├── global.json                    # pins the .NET 10 SDK
-    ├── AlDhafraConnect.slnx           # solution
-    ├── Dockerfile                     # multi-stage image for the API (not yet built or deployed)
-    ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API
-    │   ├── Program.cs                 # startup, database connection, OpenAPI and Swagger UI (Development)
-    │   ├── Features/Health/           # /health and /health/db
-    │   ├── Features/Businesses/       # public list, filters, search and detail endpoints
-    │   ├── Features/ContactClicks/    # tracked contact link (WhatsApp or Instagram)
-    │   ├── Features/Events/           # event page endpoint (for example the Liwa Festival pilot page)
-    │   ├── Features/Lookups/          # categories and areas
-    │   ├── Data/                      # entities, AppDbContext, seed data, EF Core migrations
-    │   └── Infrastructure/            # Neon connection URL conversion, language selection, business importer (Cloudinary), click report, development-only test data
-    └── tests/AlDhafraConnect.Api.Tests/   # xUnit tests
-└── frontend/                          # Angular app (Angular Material, ngx-translate)
-    └── src/app/                       # core services, shared components, home / business list / business profile / event page / QR pages
+│   ├── architecture.md                # selected architecture and deployment notes
+│   └── testing/testing-log.md         # testing sessions with real people
+├── backend/
+│   ├── global.json                    # pins the .NET 10 SDK
+│   ├── AlDhafraConnect.slnx           # solution
+│   ├── Dockerfile                     # multi-stage image for the API
+│   ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API
+│   │   ├── Program.cs                 # startup, CORS, database, OpenAPI and Swagger UI (Development)
+│   │   ├── Features/Health/           # /health and /health/db
+│   │   ├── Features/Businesses/       # list, filters, search and detail
+│   │   ├── Features/ContactClicks/    # tracked contact link (WhatsApp or Instagram)
+│   │   ├── Features/Events/           # event page (the Liwa Festival pilot page)
+│   │   ├── Features/Lookups/          # categories and areas
+│   │   ├── Features/Share/            # product preview page used in WhatsApp enquiries
+│   │   ├── Features/Stats/            # pilot statistics for the dashboard
+│   │   ├── Data/                      # entities, AppDbContext, seed data, migrations
+│   │   └── Infrastructure/            # connection-string conversion, language selection, importer (Cloudinary), click report, development-only sample data
+│   └── tests/AlDhafraConnect.Api.Tests/   # xUnit tests
+└── frontend/                          # Angular app
+    ├── public/i18n/                   # en.json and ar.json
+    └── src/
+        ├── environments/              # API address per environment
+        └── app/
+            ├── core/                  # API, language, saved, source and enquiry services
+            ├── shared/                # business card, gallery, heart button, loading
+            └── features/              # home, businesses, events, saved, dashboard, poster (QR pages)
 ```
 
-The planned `.github/workflows/` folder, and the remaining feature folders inside the API, are described in [docs/architecture.md](docs/architecture.md#suggested-project-folder-structure) and will be added as development continues.
+---
 
-**Run the API locally** (requires the .NET 10 SDK and a PostgreSQL connection string, for example from a Neon development branch):
+## Run It Locally
+
+Requires the .NET 10 SDK, Node.js and a PostgreSQL connection string (for example a Neon development branch).
+
+**API**
 
 ```
 cd backend/src/AlDhafraConnect.Api
@@ -216,23 +259,19 @@ dotnet ef database update
 dotnet run
 ```
 
-Then open `http://localhost:5038/swagger`.
+Then open `http://localhost:5038/swagger`. Run the tests with `dotnet test` from `backend/`.
 
-**Operator commands** (run from `backend/src/AlDhafraConnect.Api`): `dotnet run -- --seed-sample-data` adds clearly fake businesses (Development only); `dotnet run -- --import-business <file.json>` loads one real business from a local file kept outside the repository and uploads its photos (outside Development it needs `--allow-production`); `dotnet run -- --click-report [--days 7]` prints contact clicks per business, product, channel and source. The connection string is kept in .NET user-secrets on the developer's machine and is never committed. `dotnet ef` needs the `dotnet-ef` 10.x tool and `ASPNETCORE_ENVIRONMENT=Development`.
+**Website**
 
----
+```
+cd frontend
+npm install
+ng serve
+```
 
-## Development Roadmap
+Then open `http://localhost:4200`. The development build calls the API on `localhost:5038`. For a production build, set `apiUrl` in `frontend/src/environments/environment.ts` to the API's address and run `ng build`.
 
-1. **Backend foundation** *(in progress)*: .NET 10 Web API project, Docker setup and a `/health` endpoint are created and tested locally; a first hosting test of the API on Back4app passed its health and database checks (remaining checks are listed in the architecture document).
-2. **Database** *(initial schema done)*: EF Core 10 data model (categories, areas, businesses, products, images, contact clicks) with a migration and seed data for categories and areas, applied to a development database on Neon. It has been applied to the production database, which holds one pilot business so far.
-3. **Business features** *(public API done locally)*: public API endpoints for listing, filtering, searching and viewing businesses and products, and contact-click tracking (WhatsApp or Instagram). Also done locally: the Liwa Festival pilot page, optional offer line, QR sources and a business importer that uploads photos to Cloudinary. Still to come: image upload from an admin area.
-4. **Frontend** *(first version done locally)*: Angular app with Angular Material: home, business list with filters and search, business profile with products and a contact button; ngx-translate and RTL foundations; the Liwa Festival page and printable QR pages. Still to come: more screens, polish and full Arabic translation (stretch goal).
-5. **Admin functions:** admin login (Identity + JWT), business and product management with consent recording, and the contact-click dashboard.
-6. **Testing:** automated API tests, manual test checklist, phone performance checks, and sessions with pilot businesses and potential customers.
-7. **Deployment:** GitHub Actions pipeline deploying the frontend to Cloudflare Pages and the API to Back4app, with a smoke test; demo preparation.
-
-Further business interviews continue alongside development and may refine the MVP scope.
+**Operator commands** (from `backend/src/AlDhafraConnect.Api`): `dotnet run -- --seed-sample-data` adds clearly fake businesses (Development only); `dotnet run -- --import-business <file.json>` loads one real business from a local file kept outside the repository and uploads its photos (outside Development it needs `--allow-production`); `dotnet run -- --click-report [--days 7]` prints contact taps per business, product, channel and source. The connection string is kept in .NET user-secrets on the developer's machine and is never committed. `dotnet ef` needs the `dotnet-ef` 10.x tool and `ASPNETCORE_ENVIRONMENT=Development`.
 
 ---
 

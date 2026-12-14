@@ -2,11 +2,24 @@
 
 **Project:** Al Dhafra Connect (Tatweer Hackathon – Al Dhafra, Community track)
 **Document status:** Selected architecture for the MVP
-**Last updated:** 10 December 2026
+**Last updated:** 15 December 2026
 
 > **Demo-only MVP.** Al Dhafra Connect is being built as a hackathon demonstration and pilot. It is not a commercial production service. The hosting setup below is designed for a demo and a small pilot group of businesses, not for high traffic or guaranteed uptime.
 
-> Development is in progress. This document records the selected technology choices and architecture; the README shows what has been built so far.
+> This document records the selected technology choices and architecture. Parts of it describe the **planned** design, so the table below shows what is built today. The README describes what works from a visitor's point of view.
+
+### Implementation status (15 December 2026)
+
+| Area | Status |
+|---|---|
+| Public API (lookups, businesses, tracked contact link, event page, product preview page, pilot statistics), health checks, Dockerfile | Built and deployed on Back4app |
+| PostgreSQL on Neon (production database with real, consented listings; separate development database with labelled test data) | Built |
+| Cloudinary images and one short video | Built |
+| Website (Angular): home, business list and profile, gallery, Saved, Liwa Festival page, QR pages, pilot dashboard, English and Arabic | Built and deployed on Cloudflare Pages |
+| xUnit tests (94) | Built |
+| Admin login (Identity and JWT) and admin screens | **Not built.** Businesses are added by the project owner with the importer command. |
+| GitHub Actions workflow (`ci-cd.yml`) and automated deployment | **Not built.** Builds and deployments are started by hand. Section 7 describes the planned pipeline. |
+| Business-owner and customer login, per-owner dashboards | **Not built.** Planned as future work. |
 
 ---
 
@@ -35,7 +48,7 @@
 - **Stretch goal:** full Arabic translation across every screen.
 
 Foundations included in the MVP:
-- all user-facing text goes through ngx-translate (`assets/i18n/en.json`, with `ar.json` prepared); no hard-coded strings;
+- all user-facing text goes through ngx-translate (`public/i18n/en.json` and `ar.json`); no hard-coded strings;
 - **RTL directionality is implemented explicitly; it does not happen automatically.** A language switch sets `lang` and `dir="rtl"` on the document root and provides the direction to Angular Material through the CDK `Directionality`/`dir` attribute; layouts use direction-neutral CSS (logical properties such as `margin-inline-start`) and directional icons are mirrored where needed;
 - business, product and category content has separate English and Arabic fields (see section 3), so Arabic content can be entered even before the interface is fully translated.
 
@@ -54,9 +67,11 @@ Foundations included in the MVP:
 
 **Swagger UI:** generating an OpenAPI document with `Microsoft.AspNetCore.OpenApi` (`app.MapOpenApi()`, served at `/openapi/v1.json`) does **not** by itself provide an interactive Swagger page. For an interactive page, the implementation plan adds the `Swashbuckle.AspNetCore.SwaggerUI` package and configures it to read the generated document, for example `app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"))`, enabled in the Development environment only. OpenAPI generation itself stays with `Microsoft.AspNetCore.OpenApi`.
 
-**Pilot dashboard:** `GET /api/stats/pilot?days=` returns aggregated totals only: contacts by channel, business, arrival source (festival QR code, festival page, business QR code, website) and day, the top products, and a Liwa Festival block. It counts clicks of published businesses and stores or returns no personal data. The website shows it at `/dashboard`. A contact click is a potential customer contact, not proof of a message or a sale.
+**Pilot dashboard:** `GET /api/stats/pilot` (optionally `?days=7`, or `?today=true` for the time since midnight in the UAE, UTC+4) returns aggregated totals only: contacts by channel, business, arrival source (festival QR code, festival page, business QR code, website) and day, the top products, and a Liwa Festival block (taps from the festival page, taps from the festival QR code, and the festival QR taps for each listed business). It counts clicks of published businesses and stores or returns no personal data. The website shows it at `/dashboard`. A contact click is a potential customer contact, not proof of a message or a sale.
 
-**Festival page, QR codes and offers:** `GET /api/events/{slug}` returns an event with its published businesses. Each business and event has a printable QR page in the website. The code opens the page with `?src=qr` (for the event page, `?src=qr-<event-slug>`); the site keeps that value for the visit and sends it as the `source` of the contact click, so QR visits can be counted separately from direct web visits. A business can show an optional one-line current offer, entered by the admin; no messages are sent. A command-line report (`--click-report`) prints clicks per business, product, channel, source and day for the pilot evidence, until the admin dashboard exists.
+**Festival page, QR codes and offers:** `GET /api/events/{slug}` returns an event with its published businesses. Each business and event has a printable QR page in the website. A business QR opened from the festival page carries `?src=qr-liwa-festival`, so its scans count as festival QR; a business QR opened from the business itself carries `?src=qr`; the festival page's own QR uses `?src=qr-<event-slug>`; the site keeps that value for the visit and sends it as the `source` of the contact click, so QR visits can be counted separately from direct web visits. A business can show an optional one-line current offer, entered by the admin; no messages are sent. A command-line report (`--click-report`) prints clicks per business, product, channel, source and day for the pilot evidence, until the admin dashboard exists.
+
+**Product enquiries:** a product's "Ask about this" button calls the same contact link with the product id. The WhatsApp message names the product and includes a link to `GET /api/share/product/{id}`, a small page with Open Graph tags (name, description, a resized photo) that redirects people to the business page; WhatsApp shows it as a link preview when the sender's phone has link previews turned on. Instagram cannot pre-fill a message, so the contact link opens the business's Instagram chat (`https://ig.me/m/<handle>`) and the website copies the message to the clipboard. On touch devices the contact links open in the same tab, which avoids pop-up blocking in Safari on iPhone.
 
 **Measuring community benefit:** the contact button goes through the API first (`GET /api/go/contact/{businessId}`). The API records the click and then forwards the visitor to the business on WhatsApp, or to its Instagram profile when the business has no WhatsApp number. This gives a count of **contact clicks** (potential customer contacts) per business and per channel. The business's WhatsApp number is never returned in API responses.
 
@@ -117,7 +132,8 @@ No other consent-management features are planned for the MVP.
 |---|---|
 | **Visitors and residents** | **No login.** Browsing has no barriers. |
 | **MVP** | **Admin login and the `Admin` role only.** The admin adds and manages business profiles **with each business owner's consent**. This suits a small pilot group who mainly use WhatsApp. |
-| **Deferred** | `BusinessOwner` role, business-owner login and all self-service features (owners editing their own profiles). |
+| **Status** | **Not built yet.** The project owner adds businesses with the importer command, with the owner's consent. |
+| **Deferred** | `BusinessOwner` role, business-owner login and all self-service features (owners editing their own profiles), customer accounts. |
 | **Complexity** | Medium |
 | **Needed for MVP?** | Admin login only |
 | **Later** | Business-owner login and self-service editing, phone/WhatsApp code login, reviews from verified customers |
@@ -126,13 +142,15 @@ No other consent-management features are planned for the MVP.
 
 | Part | Service | How it deploys |
 |---|---|---|
-| Frontend | **Cloudflare Pages** | Deployed by GitHub Actions (Direct Upload with Wrangler). Served at a `*.pages.dev` address. |
+| Frontend | **Cloudflare Pages** | Planned: deployed by GitHub Actions (Direct Upload with Wrangler). **Today:** the production build output is uploaded by hand. Served at a `*.pages.dev` address. |
 | API | **Back4app Containers** (Docker), **subject to compatibility testing** (see below) | Back4app is connected to this GitHub repository (branch `main`, root directory `backend`) and builds `backend/Dockerfile`. Each deployment is started from Back4app after the build, tests and database migrations have passed. Served at a `*.back4.app` address. |
 | Database | **Neon** PostgreSQL | Managed; schema changes applied by GitHub Actions with EF Core migrations. |
 | Images | **Cloudinary** | Managed; accessed through the API. |
 | CI/CD | **GitHub Actions** | One workflow: builds and tests on every push and pull request; deploys on pushes to `main` only after the build/test job succeeds. |
 
 ### Deployment pipeline (GitHub Actions)
+
+> **Planned, not built yet.** There is no `.github/workflows` folder in the repository. Builds and deployments are currently started by hand: the API is deployed from Back4app, and the website's build output is uploaded to Cloudflare Pages.
 
 A **single workflow**, `.github/workflows/ci-cd.yml`, with separate jobs. The dependency between testing and deployment is **explicit**, using `needs:`; it is not assumed.
 
@@ -189,18 +207,18 @@ Back4app Containers is the selected API host **subject to a compatibility test**
 - start-up after idle time (cold start) is measured and is acceptable for a demo (target: under about a minute, with the frontend's wake-up message covering the wait);
 - the API runs within the container's memory and CPU without crashing.
 
-**Test status (10 December 2026):** a deployment of the API on Back4app built from `backend/Dockerfile` and started on the container's default resources (0.25 vCPU, 256 MB RAM). `GET /health` returned 200 in about 1 second, and `GET /health/db` returned 200 with a category row read from Neon over SSL (about 7 seconds for the first database call, while Neon woke from idle). **Still to test:** CORS from the Cloudflare Pages frontend, behaviour after the API has been idle, and how long each deployment's address stays reachable.
+**Test status (first test, 10 December 2026):** a deployment of the API on Back4app built from `backend/Dockerfile` and started on the container's default resources (0.25 vCPU, 256 MB RAM). `GET /health` returned 200 in about 1 second, and `GET /health/db` returned 200 with a category row read from Neon over SSL (about 7 seconds for the first database call, while Neon woke from idle). **Update (15 December 2026):** the Cloudflare Pages website calls the API over HTTPS with CORS limited to the website's address, and the API is served at a stable address that is set in `environment.ts` at build time. **Still to measure:** behaviour after the API has been idle.
 
 If any remaining check fails and cannot be fixed quickly, switch to the API fallback in the table below.
 
 **Cloudflare Pages notes:**
 - Angular routes work without extra configuration: when the deployment has no top-level `404.html`, Pages serves `index.html` for unknown paths (single-page application mode).
-- The API address is set per environment in the Angular build (`environment.prod.ts`).
+- The API address is set per environment in the Angular build (`src/environments/environment.ts` for production, `environment.development.ts` for `ng serve`).
 
 **Back4app notes (important for the demo):**
-- **Deployment address:** each API deployment is served at a `*.back4.app` address. Depending on the Back4app plan, that address can be **temporary** and may stop responding after a limited time, and a redeployment can produce a new address. The Angular build therefore takes the API address from configuration (`environment.prod.ts`), and the address is **confirmed before every demo, judging session and user-testing session**.
+- **Deployment address:** the API is served at a `*.back4.app` address. During early testing the address was temporary and stopped responding after a limited time, which broke the website for a tester. The API now has a stable address. The Angular build takes the API address from configuration (`environment.ts`), and the address and `GET /health` are **confirmed before every demo, judging session and user-testing session**.
 - **Idle behaviour:** the API may be slow to answer after a period without traffic. The exact behaviour depends on the plan and must be measured (see the compatibility test).
-- **Usage limits:** CPU, memory, data transfer and build usage are limited by the plan. **Usage must be monitored** in the Back4app dashboard during development and the pilot. Keep responses small (images are served by Cloudinary, not the API).
+- **Usage limits:** CPU, memory, data transfer and build usage are limited by the host. **Usage must be monitored** in the Back4app dashboard during development and the pilot. Keep responses small (images are served by Cloudinary, not the API).
 - **Ephemeral file system:** anything written to disk is lost on restart. Nothing is stored locally (see section 2).
 - **Possible restarts at any time:** the API must start cleanly and quickly.
 
@@ -229,7 +247,7 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Figma | A polished design for the presentation | Optional |
 | Google Lighthouse | Phone speed and accessibility checks | Yes |
 
-**MVP screens:**
+**MVP screens** (screens 1 to 3 are built, together with a public pilot dashboard, a Saved page, the Liwa Festival page and printable QR pages; screens 4 to 6 are planned):
 1. Home page with categories and search
 2. Business list with filters
 3. Business profile with products and the WhatsApp button
@@ -263,12 +281,14 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Contact button (WhatsApp or Instagram) that records clicks | Map view |
 | Admin login (Admin role only) and admin screens | A wider events directory and visitor experiences beyond the Liwa Festival pilot page |
 | Liwa Festival pilot page, printable QR pages (QR visits counted as a source), optional offer line | Visitor registration and notifications, location-based suggestions, personalised offers and recommendations (each would need consent, a privacy notice and enough real data) |
-| Dashboard of contact clicks (potential customer contacts) | Install-to-home-screen, Flutter app |
+| Dashboard of contact clicks (potential customer contacts). **Built as a public pilot dashboard.** | Install-to-home-screen, Flutter app |
 | Phone-friendly, English-first site with ngx-translate and explicit RTL foundations | Payments or delivery integration (deliberately left out) |
 
 ---
 
 ## Final recommended stack
+
+This is the selected stack. Authentication and CI/CD in this table are not built yet (see the implementation status at the top).
 
 | Layer | Choice |
 |---|---|
@@ -328,20 +348,19 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 
 ---
 
-## Suggested project folder structure
+## Project folder structure
+
+Folders marked *(planned)* do not exist yet.
 
 ```
 aldhafra-connect/
 ├── README.md
-├── LICENSE                         # consider MIT
 ├── .gitignore                      # .NET + Node/Angular
-├── .github/workflows/
+├── .github/workflows/                 # (planned)
 │   └── ci-cd.yml                   # build-test job; deploy jobs chained with needs:
 ├── docs/
 │   ├── architecture.md
-│   ├── research/                   # interview notes (anonymised)
-│   └── wireframes/
-├── docker-compose.yml              # local Postgres only
+│   └── testing/testing-log.md      # testing sessions with real people
 ├── backend/
 │   ├── Dockerfile                  # multi-stage: sdk:10.0 build, aspnet:10.0 runtime
 │   ├── global.json                 # pins the .NET 10 SDK
@@ -350,37 +369,37 @@ aldhafra-connect/
 │   │   ├── Program.cs
 │   │   ├── Features/
 │   │   │   ├── Businesses/         # endpoints, DTOs, service
-│   │   │   ├── Products/
-│   │   │   ├── Categories/
-│   │   │   ├── ContactClicks/      # contact-click tracking (WhatsApp / Instagram) + stats
+│   │   │   ├── ContactClicks/      # tracked contact link (WhatsApp / Instagram)
 │   │   │   ├── Events/             # event page endpoint (Liwa Festival pilot page)
 │   │   │   ├── Health/             # /health (liveness) and /health/db (database check)
-│   │   │   └── Auth/
-│   │   ├── Data/
-│   │   │   ├── AppDbContext.cs
-│   │   │   ├── Entities/
-│   │   │   ├── Migrations/
-│   │   │   └── Seed/               # categories, towns, demo data
+│   │   │   ├── Lookups/            # categories and areas
+│   │   │   ├── Share/              # product preview page for WhatsApp enquiries
+│   │   │   ├── Stats/              # pilot statistics for the dashboard
+│   │   │   └── Auth/               # (planned) admin login
+│   │   ├── Data/                   # AppDbContext, entities, migrations, seed data
 │   │   ├── Infrastructure/
-│   │   │   ├── Images/             # Cloudinary wrapper
-│   │   │   ├── Import/             # operator command: load a real business and its photos
+│   │   │   ├── Database/           # connection-string conversion, development-only sample data
+│   │   │   ├── Import/             # operator command: load a real business and its photos (Cloudinary)
+│   │   │   ├── Localization/       # English / Arabic text selection
 │   │   │   └── Reports/            # operator command: contact-click report
 │   │   └── appsettings.json        # no secrets here
 │   └── tests/AlDhafraConnect.Api.Tests/
 └── frontend/
     ├── angular.json
+    ├── public/i18n/                # en.json, ar.json
     └── src/
-        ├── app/
-        │   ├── core/               # API services, auth, interceptors, wake-up retry
-        │   ├── shared/             # reusable components, pipes
-        │   └── features/
-        │       ├── home/
-        │       ├── businesses/     # list, detail
-        │       ├── events/         # event page (Liwa Festival pilot)
-        │       ├── poster/         # printable QR pages
-        │       └── admin/          # login, dashboard, forms
         ├── environments/           # API base URL per environment
-        └── assets/i18n/            # en.json, ar.json
+        └── app/
+            ├── core/               # API, language, saved, source and enquiry services
+            ├── shared/             # business card, gallery, heart button, loading
+            └── features/
+                ├── home/
+                ├── businesses/     # list, detail, owner offers
+                ├── events/         # event page (Liwa Festival pilot)
+                ├── saved/          # saved businesses and products
+                ├── dashboard/      # pilot dashboard, owner voices
+                ├── poster/         # printable QR pages
+                └── admin/          # (planned) login and forms
 ```
 
 ---

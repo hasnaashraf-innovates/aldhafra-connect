@@ -19,8 +19,7 @@ This is a demo and small pilot. Testers used the live site, https://aldhafra-con
 
 | # | Date | Tester role | Based in | Device and browser | What they tried | What worked | What failed or confused them | What I learned / changed |
 |---|------|-------------|----------|--------------------|-----------------|-------------|------------------------------|--------------------------|
-| 0 | 2026-12-13 | Project owner (not counted as a tester) | UAE | iPhone, Safari | Opened the live site, tapped a contact button | Site loaded | Contact button did not open WhatsApp and a blank page appeared; the API address in use that evening had lapsed after its 60-minute limit | Switched contact buttons to open in the same tab on phones, added a swipe photo gallery, moved the API to a permanent address. Needs re-test on an iPhone. |
-| 1 | | | | | | | | |
+| 1 | 2026-12-13 | Senior engineer, refining industry | Al Dhannah, Abu Dhabi | iPhone, Safari | Used the live site on an iPhone, including the contact button | The site loaded | The contact button did not open WhatsApp in Safari and a blank page appeared (the temporary API address in use that evening had lapsed). He also wanted to swipe through the photos, and said a WhatsApp enquiry about a product should name the product so the owner knows what is being asked. | Contact buttons now open in the same tab on phones, a swipe photo gallery was added, the API moved to a stable address, and product enquiries now name the product and include a link with its photo. Needs a re-test on an iPhone. |
 | 2 | | | | | | | | |
 | 3 | | | | | | | | |
 
