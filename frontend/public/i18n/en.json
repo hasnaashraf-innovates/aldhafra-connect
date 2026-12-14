@@ -65,7 +65,8 @@
     "instagram": "Instagram",
     "notFound": "We could not find this business.",
     "offer": "Current offer",
-    "qr": "Show a QR code for this page"
+    "qr": "Show a QR code for this page",
+    "instagramHint": "Instagram cannot fill in a message for you. When you ask about a product, we copy the message so you can paste it in the chat."
   },
   "state": {
     "loading": "Loading…",
@@ -81,7 +82,9 @@
     "businesses": "Local businesses to discover",
     "none": "No businesses are listed yet.",
     "qr": "Show a QR code for this page",
-    "notFound": "We could not find this event."
+    "notFound": "We could not find this event.",
+    "figureQr": "contact taps after scanning the festival QR code",
+    "figuresNote": "A tap means a visitor pressed a contact button. It does not prove a message was sent or anything was sold."
   },
   "poster": {
     "back": "Back",

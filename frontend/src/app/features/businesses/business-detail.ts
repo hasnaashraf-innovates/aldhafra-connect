@@ -50,6 +50,9 @@ import { Loading } from '../../shared/loading';
               @if (!b.products.length) {
                 <p class="text">{{ 'detail.noProducts' | translate }}</p>
               } @else {
+                @if (b.contactChannel === 'instagram' && b.contactUrl) {
+                  <p class="note">{{ 'detail.instagramHint' | translate }}</p>
+                }
                 <div class="products">
                   @for (p of b.products; track p.id) {
                     <article class="product">
@@ -69,7 +72,13 @@ import { Loading } from '../../shared/loading';
                           }
                         </div>
                         @if (b.contactUrl; as contactUrl) {
-                          <a class="ask" [href]="api.contactLink(contactUrl, 'product', p.id)" [attr.target]="api.contactTarget" rel="noopener">
+                          <a
+                            class="ask"
+                            [href]="api.contactLink(contactUrl, 'product', p.id)"
+                            [attr.target]="api.contactTarget"
+                            rel="noopener"
+                            (click)="api.copyEnquiry(b.contactChannel, p.name)"
+                          >
                             {{ 'detail.askAbout' | translate }}
                           </a>
                         }

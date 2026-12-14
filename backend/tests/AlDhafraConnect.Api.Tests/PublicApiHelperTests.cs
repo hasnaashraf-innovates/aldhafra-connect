@@ -119,10 +119,43 @@ public class InstagramLinkTests
         Assert.Null(InstagramLink.NormalizeHandle(input));
 
     [Fact]
+    public void BuildMessageUrl_opens_a_direct_chat() =>
+        Assert.Equal("https://ig.me/m/bouquet.scentique.candles", InstagramLink.BuildMessageUrl("@bouquet.scentique.candles"));
+
+    [Fact]
+    public void BuildMessageUrl_rejects_an_invalid_handle() =>
+        Assert.Null(InstagramLink.BuildMessageUrl("not valid!"));
+
+    [Fact]
     public void BuildProfileUrl_returns_the_public_profile_link() =>
         Assert.Equal(
             "https://www.instagram.com/bouquet.scentique.candles/",
             InstagramLink.BuildProfileUrl("@bouquet.scentique.candles"));
+}
+
+public class ContactMessageTests
+{
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void BuildMessage_is_just_the_greeting_without_a_product(string? product) =>
+        Assert.Equal("Hello, I found your business on Al Dhafra Connect.", ContactClickEndpoints.BuildMessage(product));
+
+    [Fact]
+    public void BuildMessage_names_the_product_when_one_is_chosen() =>
+        Assert.Equal(
+            "Hello, I found your business on Al Dhafra Connect. I am asking about: Nail Henna Cones",
+            ContactClickEndpoints.BuildMessage("  Nail Henna Cones "));
+
+    [Fact]
+    public void A_product_message_survives_in_the_whatsapp_link()
+    {
+        var target = ContactResolver.Resolve("971500000001", null, ContactClickEndpoints.BuildMessage("Rose & Oud"));
+
+        Assert.NotNull(target);
+        Assert.Contains("asking%20about%3A%20Rose%20%26%20Oud", target!.Url);
+    }
 }
 
 public class ContactResolverTests
@@ -147,7 +180,7 @@ public class ContactResolverTests
 
         Assert.NotNull(target);
         Assert.Equal("instagram", target!.Channel);
-        Assert.Equal("https://www.instagram.com/bouquet.scentique.candles/", target.Url);
+        Assert.Equal("https://ig.me/m/bouquet.scentique.candles", target.Url);
     }
 
     [Fact]

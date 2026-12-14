@@ -40,6 +40,13 @@ public static class InstagramLink
         return value.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_') ? value : null;
     }
 
+    /// <summary>
+    /// Builds the link that opens a direct message chat with the account (Instagram redirects it to the
+    /// app or the web chat), or null when the handle is not valid.
+    /// </summary>
+    public static string? BuildMessageUrl(string? handle) =>
+        NormalizeHandle(handle) is { } clean ? $"https://ig.me/m/{clean}" : null;
+
     /// <summary>Builds the public profile link for a handle, or null when the handle is not valid.</summary>
     public static string? BuildProfileUrl(string? handle) =>
         NormalizeHandle(handle) is { } clean ? $"https://www.instagram.com/{clean}/" : null;

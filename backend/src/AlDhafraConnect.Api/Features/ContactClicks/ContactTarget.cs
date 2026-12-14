@@ -13,7 +13,7 @@ public static class ContactResolver
 {
     /// <summary>
     /// Chooses the contact option for a business: WhatsApp when it has a usable number,
-    /// otherwise its Instagram profile. Returns null when neither can be used.
+    /// otherwise a direct message chat on Instagram. Returns null when neither can be used.
     /// </summary>
     public static ContactTarget? Resolve(string? whatsAppNumber, string? instagram, string whatsAppMessage)
     {
@@ -23,7 +23,7 @@ public static class ContactResolver
             return new ContactTarget(ContactChannels.WhatsApp, whatsApp);
         }
 
-        var profile = InstagramLink.BuildProfileUrl(instagram);
-        return profile is null ? null : new ContactTarget(ContactChannels.Instagram, profile);
+        var chat = InstagramLink.BuildMessageUrl(instagram);
+        return chat is null ? null : new ContactTarget(ContactChannels.Instagram, chat);
     }
 }

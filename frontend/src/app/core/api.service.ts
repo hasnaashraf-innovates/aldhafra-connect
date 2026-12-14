@@ -73,6 +73,16 @@ export class ApiService {
   readonly contactTarget: '_self' | '_blank' =
     typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? '_self' : '_blank';
 
+  /**
+   * Instagram cannot fill in a message from a link, so when someone asks about a product there
+   * the enquiry text is copied, ready to paste into the chat. WhatsApp gets it in the link itself.
+   */
+  copyEnquiry(channel: string | null, productName: string): void {
+    if (channel !== 'instagram') return;
+    const text = `Hello, I found your business on Al Dhafra Connect. I am asking about: ${productName}`;
+    navigator.clipboard?.writeText(text)?.catch(() => undefined);
+  }
+
   contactLink(contactUrl: string, source: string, productId?: number): string {
     // A visit that started from a QR code keeps that source, so scans can be counted.
     const params = new URLSearchParams({ source: this.sources.resolve(source) });

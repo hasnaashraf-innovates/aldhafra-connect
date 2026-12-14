@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { SourceService } from '../../core/source.service';
-import { EventDetail } from '../../core/models';
+import { EventDetail, FestivalStats } from '../../core/models';
 import { BusinessCard } from '../../shared/business-card';
 import { Loading } from '../../shared/loading';
 
@@ -97,6 +97,16 @@ import { Loading } from '../../shared/loading';
           <p class="pilot" role="note"><span aria-hidden="true">ℹ️</span> {{ e.note }}</p>
         }
 
+        @if (festivalStats(); as s) {
+          <p class="qr-stat" role="note">
+            <strong class="num">{{ s.contactsFromFestivalQr }}</strong>
+            <span class="words">
+              {{ 'event.figureQr' | translate }}
+              <small>{{ 'event.figuresNote' | translate }}</small>
+            </span>
+          </p>
+        }
+
         <h2>{{ 'event.businesses' | translate }}</h2>
         @if (!e.businesses.length) {
           <p class="text">{{ 'event.none' | translate }}</p>
@@ -115,6 +125,31 @@ import { Loading } from '../../shared/loading';
     </div>
   `,
   styles: `
+    .qr-stat {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-block: 22px 6px;
+      padding-inline-start: 16px;
+      border-inline-start: 4px solid var(--mat-sys-primary);
+    }
+    .qr-stat .num {
+      font-family: var(--dh-display, inherit);
+      font-size: clamp(2.6rem, 9vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--mat-sys-primary);
+    }
+    .qr-stat .words {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font: var(--mat-sys-title-medium);
+    }
+    .qr-stat small {
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
     .back {
       display: inline-block;
       margin-block-end: 8px;
@@ -172,13 +207,12 @@ import { Loading } from '../../shared/loading';
     }
     .pilot {
       margin: 0 0 8px;
-      padding: 12px 16px;
+      padding: 10px 16px;
       border-radius: 12px;
       border-inline-start: 4px solid var(--mat-sys-primary);
       background: #fff3d6;
-      font: var(--mat-sys-body-medium);
-      line-height: 1.5;
-      max-inline-size: 46em;
+      font: var(--mat-sys-body-small);
+      line-height: 1.45;
     }
     .grid {
       display: grid;
@@ -202,6 +236,7 @@ export class EventDetailPage {
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly notFound = signal(false);
+  protected readonly festivalStats = signal<FestivalStats | null>(null);
 
   constructor() {
     // Contacts made after browsing from the festival page are counted against it (a QR source wins).
@@ -228,6 +263,7 @@ export class EventDetailPage {
     this.api.event(slug).subscribe({
       next: (event) => {
         this.event.set(event);
+        this.loadFigures(event.slug);
         this.loading.set(false);
       },
       error: (error) => {
@@ -239,6 +275,16 @@ export class EventDetailPage {
         }
         this.loading.set(false);
       },
+    });
+  }
+
+  /** The pilot figures are shown for the Liwa Festival page only. A failure just hides them. */
+  private loadFigures(slug: string): void {
+    this.festivalStats.set(null);
+    if (slug !== 'liwa-festival') return;
+    this.api.stats(null).subscribe({
+      next: (stats) => this.festivalStats.set(stats.festival),
+      error: () => this.festivalStats.set(null),
     });
   }
 }

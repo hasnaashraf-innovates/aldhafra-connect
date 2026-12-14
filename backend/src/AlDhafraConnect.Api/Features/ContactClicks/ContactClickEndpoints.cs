@@ -42,7 +42,16 @@ public static class ContactClickEndpoints
             return Results.NotFound();
         }
 
-        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, PrefilledMessage);
+        // Only keep the product when it really belongs to this business. Its name goes into the
+        // WhatsApp message, so the owner can see what the visitor is asking about.
+        var product = productId is int pid
+            ? await db.Products.AsNoTracking()
+                .Where(p => p.Id == pid && p.BusinessId == business.Id)
+                .Select(p => new { p.Id, p.NameEn })
+                .FirstOrDefaultAsync(ct)
+            : null;
+
+        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, BuildMessage(product?.NameEn));
         if (target is null)
         {
             logger.LogWarning("Business {BusinessId} has no usable contact option", business.Id);
@@ -51,18 +60,10 @@ public static class ContactClickEndpoints
 
         try
         {
-            // Only keep the product when it really belongs to this business.
-            int? validProductId = null;
-            if (productId is int pid
-                && await db.Products.AnyAsync(p => p.Id == pid && p.BusinessId == business.Id, ct))
-            {
-                validProductId = pid;
-            }
-
             db.WhatsAppClicks.Add(new WhatsAppClick
             {
                 BusinessId = business.Id,
-                ProductId = validProductId,
+                ProductId = product?.Id,
                 ClickedAt = DateTimeOffset.UtcNow,
                 Channel = target.Channel,
                 Source = CleanSource(source)
@@ -76,6 +77,15 @@ public static class ContactClickEndpoints
         }
 
         return Results.Redirect(target.Url);
+    }
+
+    /// <summary>The WhatsApp message: a greeting, plus the product when the visitor asked about one.</summary>
+    internal static string BuildMessage(string? productName)
+    {
+        var name = productName?.Trim();
+        return string.IsNullOrEmpty(name)
+            ? PrefilledMessage
+            : $"{PrefilledMessage} I am asking about: {name}";
     }
 
     internal static string CleanSource(string? source)

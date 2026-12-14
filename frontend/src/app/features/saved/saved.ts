@@ -71,7 +71,13 @@ interface SavedProductView {
                     <span class="price">{{ p.priceFrom }} AED</span>
                   }
                   @if (p.business.contactUrl; as contactUrl) {
-                    <a class="ask" [href]="api.contactLink(contactUrl, 'product', p.id)" [attr.target]="api.contactTarget" rel="noopener">
+                    <a
+                      class="ask"
+                      [href]="api.contactLink(contactUrl, 'product', p.id)"
+                      [attr.target]="api.contactTarget"
+                      rel="noopener"
+                      (click)="api.copyEnquiry(p.business.contactChannel, p.name)"
+                    >
                       {{ 'detail.askAbout' | translate }}
                     </a>
                   }
