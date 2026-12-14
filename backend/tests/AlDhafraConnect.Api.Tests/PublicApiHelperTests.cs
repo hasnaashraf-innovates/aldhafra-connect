@@ -149,14 +149,24 @@ public class ContactMessageTests
             ContactClickEndpoints.BuildMessage("  Nail Henna Cones "));
 
     [Fact]
-    public void BuildMessage_adds_a_preview_link_to_the_product_photo()
+    public void BuildMessage_adds_the_product_link()
     {
-        var message = ContactClickEndpoints.BuildMessage(
-            "Nail Henna Cones",
-            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1200/shop/cone.jpg");
+        var message = ContactClickEndpoints.BuildMessage("Nail Henna Cones", "https://api.example/api/share/product/7");
 
         Assert.StartsWith("Hello, I found your business on Al Dhafra Connect. I am asking about: Nail Henna Cones", message);
-        Assert.EndsWith("https://res.cloudinary.com/demo/image/upload/f_jpg,q_auto,w_800/shop/cone.jpg", message);
+        Assert.EndsWith("https://api.example/api/share/product/7", message);
+    }
+
+    [Fact]
+    public void Share_page_describes_the_product_and_escapes_text()
+    {
+        var html = AlDhafraConnect.Api.Features.Share.ProductShareEndpoints.BuildPage(
+            "Cone <b>&</b>", "Hand made", "Sona Art", "https://res.cloudinary.com/x/f_jpg,q_auto,w_800/a.jpg", "https://site.example/businesses/sonart");
+
+        Assert.Contains("og:image\" content=\"https://res.cloudinary.com/x/f_jpg,q_auto,w_800/a.jpg", html);
+        Assert.Contains("Cone &lt;b&gt;&amp;&lt;/b&gt;", html);
+        Assert.DoesNotContain("<b>", html);
+        Assert.Contains("url=https://site.example/businesses/sonart", html);
     }
 
     [Theory]

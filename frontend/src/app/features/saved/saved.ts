@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { EnquiryService } from '../../core/enquiry.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail, BusinessSummary } from '../../core/models';
 import { SavedService } from '../../core/saved.service';
@@ -76,7 +77,7 @@ interface SavedProductView {
                       [href]="api.contactLink(contactUrl, 'product', p.id)"
                       [attr.target]="api.contactTarget"
                       rel="noopener"
-                      (click)="api.copyEnquiry(p.business.contactChannel, p.name, p.image ?? undefined)"
+                      (click)="enquiry.ask($event, p.business.contactChannel, p.id, p.name, api.contactLink(contactUrl, 'product', p.id))"
                     >
                       {{ 'detail.askAbout' | translate }}
                     </a>
@@ -191,6 +192,7 @@ interface SavedProductView {
 })
 export class Saved {
   protected readonly api = inject(ApiService);
+  protected readonly enquiry = inject(EnquiryService);
   private readonly store = inject(SavedService);
   private readonly language = inject(LanguageService);
 

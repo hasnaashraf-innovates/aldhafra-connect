@@ -1,5 +1,6 @@
 using AlDhafraConnect.Api.Data;
 using AlDhafraConnect.Api.Data.Entities;
+using AlDhafraConnect.Api.Features.Share;
 using Microsoft.EntityFrameworkCore;
 
 namespace AlDhafraConnect.Api.Features.ContactClicks;
@@ -27,6 +28,7 @@ public static class ContactClickEndpoints
         int businessId,
         int? productId,
         string? source,
+        HttpRequest request,
         AppDbContext db,
         ILogger<WhatsAppClick> logger,
         CancellationToken ct)
@@ -43,20 +45,15 @@ public static class ContactClickEndpoints
         }
 
         // Only keep the product when it really belongs to this business. Its name goes into the
-        // message, together with a link to its photo, so the owner can see what the visitor is asking about.
+        // message with a link that shows its photo, so the owner can see what the visitor is asking about.
         var product = productId is int pid
             ? await db.Products.AsNoTracking()
                 .Where(p => p.Id == pid && p.BusinessId == business.Id)
-                .Select(p => new
-                {
-                    p.Id,
-                    p.NameEn,
-                    Image = p.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Url).FirstOrDefault()
-                })
+                .Select(p => new { p.Id, p.NameEn })
                 .FirstOrDefaultAsync(ct)
             : null;
 
-        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, BuildMessage(product?.NameEn, product?.Image));
+        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, BuildMessage(product?.NameEn, product is null ? null : ProductShareEndpoints.Url(request, product.Id)));
         if (target is null)
         {
             logger.LogWarning("Business {BusinessId} has no usable contact option", business.Id);
@@ -85,10 +82,10 @@ public static class ContactClickEndpoints
     }
 
     /// <summary>
-    /// The enquiry message: a greeting, plus the product name and a link to its photo when the visitor
-    /// asked about one. WhatsApp shows a link to a photo as a picture preview.
+    /// The enquiry message: a greeting, plus the product name and a link to its share page when the
+    /// visitor asked about one. Chat apps show that link as a picture preview.
     /// </summary>
-    internal static string BuildMessage(string? productName, string? imageUrl = null)
+    internal static string BuildMessage(string? productName, string? productLink = null)
     {
         var name = productName?.Trim();
         if (string.IsNullOrEmpty(name))
@@ -97,8 +94,7 @@ public static class ContactClickEndpoints
         }
 
         var message = $"{PrefilledMessage} I am asking about: {name}";
-        var photo = PreviewImage(imageUrl);
-        return photo is null ? message : $"{message}{Environment.NewLine}{photo}";
+        return string.IsNullOrWhiteSpace(productLink) ? message : $"{message}{Environment.NewLine}{productLink}";
     }
 
     /// <summary>A plain JPEG version of a product photo, which chat apps can preview. Only web links are used.</summary>

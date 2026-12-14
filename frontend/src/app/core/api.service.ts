@@ -73,15 +73,9 @@ export class ApiService {
   readonly contactTarget: '_self' | '_blank' =
     typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? '_self' : '_blank';
 
-  /**
-   * Instagram cannot fill in a message from a link, so when someone asks about a product there
-   * the enquiry text is copied, ready to paste into the chat. WhatsApp gets it in the link itself.
-   */
-  copyEnquiry(channel: string | null, productName: string, imageUrl?: string): void {
-    if (channel !== 'instagram') return;
-    const photo = imageUrl ? `\n${imageUrl.replace('f_auto,q_auto,w_1200', 'f_jpg,q_auto,w_800')}` : '';
-    const text = `Hello, I found your business on Al Dhafra Connect. I am asking about: ${productName}${photo}`;
-    navigator.clipboard?.writeText(text)?.catch(() => undefined);
+  /** The link to a product that chat apps show as a picture preview. */
+  productShareLink(productId: number): string {
+    return `${this.base}/api/share/product/${productId}`;
   }
 
   contactLink(contactUrl: string, source: string, productId?: number): string {

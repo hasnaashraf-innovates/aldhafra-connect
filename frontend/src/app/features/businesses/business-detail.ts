@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
+import { EnquiryService } from '../../core/enquiry.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail } from '../../core/models';
 import { OwnerOffer } from './owner-offer';
@@ -77,7 +78,7 @@ import { Loading } from '../../shared/loading';
                             [href]="api.contactLink(contactUrl, 'product', p.id)"
                             [attr.target]="api.contactTarget"
                             rel="noopener"
-                            (click)="api.copyEnquiry(b.contactChannel, p.name, p.images[0])"
+                            (click)="enquiry.ask($event, b.contactChannel, p.id, p.name, api.contactLink(contactUrl, 'product', p.id))"
                           >
                             {{ 'detail.askAbout' | translate }}
                           </a>
@@ -340,6 +341,7 @@ import { Loading } from '../../shared/loading';
 
 export class BusinessDetailPage {
   protected readonly api = inject(ApiService);
+  protected readonly enquiry = inject(EnquiryService);
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
