@@ -9,6 +9,8 @@
 
 **Live demo:** https://aldhafra-connect.pages.dev (the Liwa Festival page is at `/events/liwa-festival`)
 
+**Demo videos:** [browser walkthrough](https://youtu.be/SZWe1u4W5q0) · [phone walkthrough](https://youtu.be/6UKyxnJyEW0) · [demo page](docs/demo.md)
+
 > **Hackathon demo and small pilot.** Al Dhafra Connect is built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 
 ---
@@ -182,7 +184,7 @@ Authentication and CI/CD are described in [docs/architecture.md](docs/architectu
 
 - **Automated:** 94 xUnit tests cover contact links, the click report, the pilot statistics (including the Liwa Festival figures and the UAE-midnight "Today" period), the health endpoints and the database connection-string conversion.
 - **Real people:** testing sessions are recorded in **[docs/testing/testing-log.md](docs/testing/testing-log.md)**: who tried it (a role, no full names), what worked, what failed and what changed because of it. Failures are recorded as well as successes.
-- **What testing changed so far:** a tester on an iPhone found that the contact button did not open WhatsApp in Safari and that a blank page appeared. This led to same-tab contact links on phones, a swipe photo gallery, a stable API address, and product-named WhatsApp enquiries.
+- **What testing changed so far:** a tester on an iPhone found that the contact button did not open WhatsApp in Safari and that a blank page appeared. This led to same-tab contact links on phones, a swipe photo gallery, a stable API address, and product-named WhatsApp enquiries. The same tester re-tested after the fixes and confirmed that it works.
 
 ---
 
@@ -239,6 +241,7 @@ aldhafra-connect/
 ├── .gitignore
 ├── docs/
 │   ├── architecture.md                # selected architecture and deployment notes
+│   ├── demo.md                        # live site, demo videos and how to try it
 │   └── testing/testing-log.md         # testing sessions with real people
 ├── backend/
 │   ├── global.json                    # pins the .NET 10 SDK
