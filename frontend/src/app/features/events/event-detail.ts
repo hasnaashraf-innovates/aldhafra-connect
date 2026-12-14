@@ -113,7 +113,7 @@ import { Loading } from '../../shared/loading';
         } @else {
           <div class="grid">
             @for (b of e.businesses; track b.id) {
-              <app-business-card [business]="b" />
+              <app-business-card [business]="b" [festivalQr]="true" />
             }
           </div>
         }

@@ -82,17 +82,19 @@
     "back": "Home",
     "businesses": "Local businesses to discover",
     "none": "No businesses are listed yet.",
-    "qr": "Show a QR code for this page",
+    "qr": "Liwa Festival QR code",
     "notFound": "We could not find this event.",
     "figureQr": "contact taps after scanning the festival QR code",
-    "figuresNote": "A tap means a visitor pressed a contact button. It does not prove a message was sent or anything was sold."
+    "figuresNote": "A tap means a visitor pressed a contact button. It does not prove a message was sent or anything was sold.",
+    "businessQr": "QR code for this business"
   },
   "poster": {
     "back": "Back",
     "print": "Print",
     "scan": "Scan to view and contact",
     "qrAlt": "QR code",
-    "footer": "Al Dhafra Connect is a demo project and small pilot."
+    "footer": "Al Dhafra Connect is a demo project and small pilot.",
+    "festival": "Liwa Festival · pilot proposal"
   },
   "card": {
     "view": "View"
@@ -127,7 +129,8 @@
       "festivalPage": "Festival page",
       "businessQr": "Business QR code",
       "direct": "Website (direct)"
-    }
+    },
+    "liwaQrByBusiness": "Contacts from festival QR codes, by business"
   },
   "saved": {
     "title": "Saved",
@@ -143,7 +146,9 @@
     "title": "Owner voices",
     "sub": "In their own words, shared with their permission.",
     "note": "A comment is one owner’s opinion. It is not a test result or proof of sales.",
-    "watch": "Watch the video"
+    "watch": "Watch the video",
+    "videos": "Videos",
+    "comments": "Comments"
   },
   "offer": {
     "title": "What I offer"

@@ -90,9 +90,6 @@ import { Loading } from '../../shared/loading';
               }
             </section>
 
-            <p class="share">
-              <a mat-stroked-button [routerLink]="['/poster/business', b.slug]">{{ 'detail.qr' | translate }}</a>
-            </p>
           </div>
 
           <aside class="side">
@@ -320,10 +317,6 @@ import { Loading } from '../../shared/loading';
     .ask:hover {
       background: var(--mat-sys-primary);
       color: #fff;
-    }
-    .share {
-      margin: 28px 0 0;
-      text-align: center;
     }
     @media (min-width: 900px) {
       .layout {

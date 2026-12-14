@@ -83,6 +83,8 @@ export interface FestivalStats {
   contactsFromFestivalPage: number;
   contactsFromFestivalQr: number;
   contactsToListedBusinesses: number;
+  /** Festival QR taps for every business on the festival page, including those with none. */
+  qrByBusiness: NameCount[];
 }
 
 /** Aggregated contact taps for the pilot dashboard. A tap is a potential contact, not a confirmed message or sale. */

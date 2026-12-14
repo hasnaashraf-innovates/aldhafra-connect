@@ -39,6 +39,22 @@ import { HeartButton } from './heart-button';
       </div>
     </a>
     <span class="heart-pos"><app-heart kind="business" [slug]="business().slug" /></span>
+    @if (festivalQr()) {
+      <a
+        class="qr-pos"
+        [routerLink]="['/poster/business', business().slug]"
+        [queryParams]="{ event: 'liwa-festival' }"
+        [attr.aria-label]="'event.businessQr' | translate"
+        [title]="'event.businessQr' | translate"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm9-2h2v2h-2v-2zm4 0h3v2h-3v-2zm-4 4h2v2h-2v-2zm3 0h2v4h-4v-2h2v-2zm-3-2h2v2h-2v-2z"
+          />
+        </svg>
+      </a>
+    }
     </div>
   `,
   styles: `
@@ -54,6 +70,23 @@ import { HeartButton } from './heart-button';
       inset-block-start: 10px;
       inset-inline-end: 10px;
       z-index: 2;
+    }
+    .qr-pos {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-end: 56px;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+      color: var(--mat-sys-primary);
+    }
+    .qr-pos:hover {
+      background: #fff;
     }
     .card {
       display: flex;
@@ -170,4 +203,6 @@ import { HeartButton } from './heart-button';
 })
 export class BusinessCard {
   readonly business = input.required<BusinessSummary>();
+  /** Shows a QR code button that opens the business's Liwa Festival poster. Used on the festival page. */
+  readonly festivalQr = input(false);
 }

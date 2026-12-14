@@ -11,8 +11,12 @@ import { Loading } from '../../shared/loading';
 
 /**
  * A printable page with a QR code that opens a business page or an event page.
- * The code carries ?src=qr, so contact clicks that follow a scan are counted as QR visits.
+ * The code carries ?src=qr, so contact clicks that follow a scan are counted as QR visits. A business poster
+ * opened from the Liwa Festival page (?event=liwa-festival) carries the festival source instead, so scans at
+ * a stall count towards the festival.
  */
+const FESTIVAL = 'liwa-festival';
+
 @Component({
   selector: 'app-poster',
   imports: [RouterLink, MatButtonModule, TranslatePipe, Loading],
@@ -31,6 +35,9 @@ import { Loading } from '../../shared/loading';
         <section class="sheet">
           <p class="kicker">{{ 'poster.scan' | translate }}</p>
           <h1>{{ name() }}</h1>
+          @if (festival()) {
+            <p class="festival">{{ 'poster.festival' | translate }}</p>
+          }
           <img class="qr" [src]="qr()" [alt]="'poster.qrAlt' | translate" />
           <p class="url" dir="ltr">{{ url() }}</p>
           <p class="small">{{ 'poster.footer' | translate }}</p>
@@ -62,6 +69,11 @@ import { Loading } from '../../shared/loading';
       margin: 0 0 16px;
       font: var(--mat-sys-headline-medium);
     }
+    .festival {
+      margin: -8px 0 16px;
+      font: var(--mat-sys-title-medium);
+      color: var(--mat-sys-on-surface-variant);
+    }
     .qr {
       display: block;
       inline-size: min(100%, 420px);
@@ -85,12 +97,14 @@ export class Poster {
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
   protected readonly name = signal('');
   protected readonly url = signal('');
   protected readonly qr = signal('');
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
+  protected readonly festival = signal(false);
 
   private get kind(): 'business' | 'event' {
     return this.route.snapshot.data['kind'] === 'event' ? 'event' : 'business';
@@ -99,6 +113,7 @@ export class Poster {
   constructor() {
     effect(() => {
       this.params();
+      this.query();
       this.language.current();
       untracked(() => void this.load());
     });
@@ -106,7 +121,13 @@ export class Poster {
 
   protected backLink(): string[] {
     const slug = this.params().get('slug') ?? '';
+    if (this.isFestivalPoster()) return ['/events', FESTIVAL];
     return [this.kind === 'event' ? '/events' : '/businesses', slug];
+  }
+
+  /** Only the Liwa Festival tag is accepted, so a link cannot invent other sources. */
+  private isFestivalPoster(): boolean {
+    return this.kind === 'business' && this.query().get('event') === FESTIVAL;
   }
 
   protected print(): void {
@@ -126,10 +147,12 @@ export class Poster {
 
     // The address in the code always points at the public site, even if this page is opened elsewhere.
     const site = environment.siteUrl.replace(/\/+$/, '');
+    const festival = this.isFestivalPoster();
+    this.festival.set(festival);
     const target =
       this.kind === 'event'
         ? `${site}/events/${encodeURIComponent(slug)}?src=qr-${slug}`
-        : `${site}/businesses/${encodeURIComponent(slug)}?src=qr`;
+        : `${site}/businesses/${encodeURIComponent(slug)}?src=${festival ? 'qr-' + FESTIVAL : 'qr'}`;
 
     this.api.titleOf(this.kind, slug).subscribe({
       next: async (title) => {

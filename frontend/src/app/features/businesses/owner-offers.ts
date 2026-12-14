@@ -10,6 +10,7 @@ export interface OwnerOffer {
 }
 
 const CLOUD = 'https://res.cloudinary.com/yxzsegef/image/upload';
+const TARIKA_PHOTO = `${CLOUD}/f_auto,q_auto,w_480,h_480,c_fill,g_face/aldhafra-connect/testimonials/tarika-herbals`;
 const SONA_PHOTO = `${CLOUD}/f_auto,q_auto,w_480,h_480,c_fill,g_face/aldhafra-connect/testimonials/sona-sonart`;
 
 const OFFERS: Record<string, OwnerOffer> = {
@@ -24,6 +25,12 @@ const OFFERS: Record<string, OwnerOffer> = {
     photo: SONA_PHOTO,
     en: 'I make organic henna cones, including nail cones. Message me to ask about the range and orders.',
     ar: 'أصنع أقماع الحناء العضوية، ومنها أقماع الأظافر. راسلني للاستفسار عن المنتجات والطلبات.',
+  },
+  'tarika-herbals': {
+    name: 'Tarika',
+    photo: TARIKA_PHOTO,
+    en: 'I make herbal hair, lip and skin care products. Message me on Instagram to ask about the range and orders. Delivery is currently in Al Dhannah.',
+    ar: 'أصنع منتجات عشبية للعناية بالشعر والشفاه والبشرة. راسلني على إنستغرام للاستفسار عن المنتجات والطلبات. التوصيل حاليًا داخل الظنة.',
   },
 };
 

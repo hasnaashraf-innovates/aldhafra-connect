@@ -63,6 +63,9 @@ public class StatsTests
         Assert.Equal(1, stats.Festival!.ContactsFromFestivalPage);
         Assert.Equal(1, stats.Festival.ContactsFromFestivalQr);
         Assert.Equal(4, stats.Festival.ContactsToListedBusinesses);
+
+        // Festival QR taps are listed for every festival business, including those with none.
+        Assert.Equal([new NameCount("Aimy", 1), new NameCount("Tarika", 0)], stats.Festival.QrByBusiness);
     }
 
     [Fact]

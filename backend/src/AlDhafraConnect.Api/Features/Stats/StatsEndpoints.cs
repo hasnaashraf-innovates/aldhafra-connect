@@ -14,7 +14,8 @@ public sealed record FestivalStats(
     IReadOnlyList<string> ListedBusinesses,
     int ContactsFromFestivalPage,
     int ContactsFromFestivalQr,
-    int ContactsToListedBusinesses);
+    int ContactsToListedBusinesses,
+    IReadOnlyList<NameCount> QrByBusiness);
 
 public sealed record PilotStats(
     DateTimeOffset GeneratedAt,
@@ -116,7 +117,12 @@ public static class StatsEndpoints
                 festivalBusinesses.Select(b => b.Name).OrderBy(n => n, StringComparer.Ordinal).ToList(),
                 rows.Count(r => Arrival(r.Source) == "Festival page"),
                 rows.Count(r => Arrival(r.Source) == "Festival QR code"),
-                rows.Count(r => listedIds.Contains(r.BusinessId)));
+                rows.Count(r => listedIds.Contains(r.BusinessId)),
+                festivalBusinesses
+                    .Select(b => new NameCount(b.Name, rows.Count(r => r.BusinessId == b.Id && Arrival(r.Source) == "Festival QR code")))
+                    .OrderByDescending(x => x.Count)
+                    .ThenBy(x => x.Name, StringComparer.Ordinal)
+                    .ToList());
 
         return new PilotStats(
             generatedAt,

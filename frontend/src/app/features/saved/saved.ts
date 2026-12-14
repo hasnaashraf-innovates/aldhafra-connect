@@ -107,9 +107,10 @@ interface SavedProductView {
     }
     .note {
       margin: 0 0 16px;
-      padding: 10px 14px;
-      max-inline-size: 640px;
+      padding: 10px 16px;
       border-radius: 12px;
+      font: var(--mat-sys-body-small);
+      line-height: 1.45;
       background: var(--mat-sys-primary-container);
       color: var(--mat-sys-on-primary-container);
     }

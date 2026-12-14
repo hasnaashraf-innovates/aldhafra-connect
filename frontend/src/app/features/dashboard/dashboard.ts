@@ -90,16 +90,16 @@ interface Period {
                 <span class="liwa-num">{{ f.contactsFromFestivalQr }}</span>
                 <span class="liwa-label">{{ 'dashboard.liwaQr' | translate }}</span>
               </div>
-              <div>
-                <span class="liwa-num">{{ f.contactsToListedBusinesses }}</span>
-                <span class="liwa-label">{{ 'dashboard.liwaAll' | translate }}</span>
-              </div>
             </div>
 
-            @if (f.listedBusinesses.length) {
+            @if (f.qrByBusiness.length) {
+              <h3 class="liwa-sub">{{ 'dashboard.liwaQrByBusiness' | translate }}</h3>
               <ul class="listed">
-                @for (n of f.listedBusinesses; track n) {
-                  <li>{{ n }}</li>
+                @for (n of f.qrByBusiness; track n.name) {
+                  <li>
+                    <span>{{ n.name }}</span>
+                    <strong>{{ n.count }}</strong>
+                  </li>
                 }
               </ul>
             }
@@ -228,11 +228,12 @@ interface Period {
     }
     .honest {
       margin: 0 0 16px;
-      padding: 12px 16px;
-      border-radius: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
       border-inline-start: 4px solid var(--mat-sys-primary);
       background: #fff3d6;
-      line-height: 1.5;
+      font: var(--mat-sys-body-small);
+      line-height: 1.45;
     }
     .kpis {
       display: grid;
@@ -323,13 +324,29 @@ interface Period {
       padding: 0;
       list-style: none;
     }
+    .liwa-sub {
+      margin: 20px 0 0;
+      font: var(--mat-sys-title-small);
+      color: #fff;
+    }
     .listed li {
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 4px 12px;
       border-radius: 999px;
       background: #fff;
       color: var(--dh-teal-deep);
       font: var(--mat-sys-label-large);
       font-weight: 600;
+    }
+    .listed li strong {
+      min-inline-size: 26px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--dh-teal-deep);
+      color: #fff;
+      text-align: center;
     }
     .liwa-link {
       display: inline-block;
