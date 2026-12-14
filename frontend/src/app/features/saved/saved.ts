@@ -76,7 +76,7 @@ interface SavedProductView {
                       [href]="api.contactLink(contactUrl, 'product', p.id)"
                       [attr.target]="api.contactTarget"
                       rel="noopener"
-                      (click)="api.copyEnquiry(p.business.contactChannel, p.name)"
+                      (click)="api.copyEnquiry(p.business.contactChannel, p.name, p.image ?? undefined)"
                     >
                       {{ 'detail.askAbout' | translate }}
                     </a>

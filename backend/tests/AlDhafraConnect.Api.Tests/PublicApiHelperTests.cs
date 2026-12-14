@@ -149,6 +149,26 @@ public class ContactMessageTests
             ContactClickEndpoints.BuildMessage("  Nail Henna Cones "));
 
     [Fact]
+    public void BuildMessage_adds_a_preview_link_to_the_product_photo()
+    {
+        var message = ContactClickEndpoints.BuildMessage(
+            "Nail Henna Cones",
+            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1200/shop/cone.jpg");
+
+        Assert.StartsWith("Hello, I found your business on Al Dhafra Connect. I am asking about: Nail Henna Cones", message);
+        Assert.EndsWith("https://res.cloudinary.com/demo/image/upload/f_jpg,q_auto,w_800/shop/cone.jpg", message);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("http://insecure.example/a.jpg")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("not a link")]
+    public void PreviewImage_ignores_anything_but_a_web_link(string? url) =>
+        Assert.Null(ContactClickEndpoints.PreviewImage(url));
+
+    [Fact]
     public void A_product_message_survives_in_the_whatsapp_link()
     {
         var target = ContactResolver.Resolve("971500000001", null, ContactClickEndpoints.BuildMessage("Rose & Oud"));

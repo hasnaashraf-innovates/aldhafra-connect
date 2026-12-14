@@ -77,7 +77,7 @@ import { Loading } from '../../shared/loading';
                             [href]="api.contactLink(contactUrl, 'product', p.id)"
                             [attr.target]="api.contactTarget"
                             rel="noopener"
-                            (click)="api.copyEnquiry(b.contactChannel, p.name)"
+                            (click)="api.copyEnquiry(b.contactChannel, p.name, p.images[0])"
                           >
                             {{ 'detail.askAbout' | translate }}
                           </a>

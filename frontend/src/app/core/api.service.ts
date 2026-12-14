@@ -77,9 +77,10 @@ export class ApiService {
    * Instagram cannot fill in a message from a link, so when someone asks about a product there
    * the enquiry text is copied, ready to paste into the chat. WhatsApp gets it in the link itself.
    */
-  copyEnquiry(channel: string | null, productName: string): void {
+  copyEnquiry(channel: string | null, productName: string, imageUrl?: string): void {
     if (channel !== 'instagram') return;
-    const text = `Hello, I found your business on Al Dhafra Connect. I am asking about: ${productName}`;
+    const photo = imageUrl ? `\n${imageUrl.replace('f_auto,q_auto,w_1200', 'f_jpg,q_auto,w_800')}` : '';
+    const text = `Hello, I found your business on Al Dhafra Connect. I am asking about: ${productName}${photo}`;
     navigator.clipboard?.writeText(text)?.catch(() => undefined);
   }
 

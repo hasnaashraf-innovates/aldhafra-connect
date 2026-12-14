@@ -43,15 +43,20 @@ public static class ContactClickEndpoints
         }
 
         // Only keep the product when it really belongs to this business. Its name goes into the
-        // WhatsApp message, so the owner can see what the visitor is asking about.
+        // message, together with a link to its photo, so the owner can see what the visitor is asking about.
         var product = productId is int pid
             ? await db.Products.AsNoTracking()
                 .Where(p => p.Id == pid && p.BusinessId == business.Id)
-                .Select(p => new { p.Id, p.NameEn })
+                .Select(p => new
+                {
+                    p.Id,
+                    p.NameEn,
+                    Image = p.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Url).FirstOrDefault()
+                })
                 .FirstOrDefaultAsync(ct)
             : null;
 
-        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, BuildMessage(product?.NameEn));
+        var target = ContactResolver.Resolve(business.WhatsAppNumber, business.Instagram, BuildMessage(product?.NameEn, product?.Image));
         if (target is null)
         {
             logger.LogWarning("Business {BusinessId} has no usable contact option", business.Id);
@@ -79,13 +84,34 @@ public static class ContactClickEndpoints
         return Results.Redirect(target.Url);
     }
 
-    /// <summary>The WhatsApp message: a greeting, plus the product when the visitor asked about one.</summary>
-    internal static string BuildMessage(string? productName)
+    /// <summary>
+    /// The enquiry message: a greeting, plus the product name and a link to its photo when the visitor
+    /// asked about one. WhatsApp shows a link to a photo as a picture preview.
+    /// </summary>
+    internal static string BuildMessage(string? productName, string? imageUrl = null)
     {
         var name = productName?.Trim();
-        return string.IsNullOrEmpty(name)
-            ? PrefilledMessage
-            : $"{PrefilledMessage} I am asking about: {name}";
+        if (string.IsNullOrEmpty(name))
+        {
+            return PrefilledMessage;
+        }
+
+        var message = $"{PrefilledMessage} I am asking about: {name}";
+        var photo = PreviewImage(imageUrl);
+        return photo is null ? message : $"{message}{Environment.NewLine}{photo}";
+    }
+
+    /// <summary>A plain JPEG version of a product photo, which chat apps can preview. Only web links are used.</summary>
+    internal static string? PreviewImage(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl)
+            || !Uri.TryCreate(imageUrl.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps)
+        {
+            return null;
+        }
+
+        return uri.AbsoluteUri.Replace("f_auto,q_auto,w_1200", "f_jpg,q_auto,w_800", StringComparison.Ordinal);
     }
 
     internal static string CleanSource(string? source)
