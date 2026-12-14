@@ -48,13 +48,18 @@ public static class StatsEndpoints
         return app;
     }
 
-    private static async Task<IResult> GetPilotStats([FromQuery] int? days, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetPilotStats([FromQuery] int? days, [FromQuery] bool? today, AppDbContext db, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
         var period = days is > 0 and <= 365 ? days : null;
 
         var rowsQuery = db.WhatsAppClicks.AsNoTracking().Where(c => c.Business.IsPublished);
-        if (period is int d)
+        if (today == true)
+        {
+            var since = StartOfDay(now);
+            rowsQuery = rowsQuery.Where(c => c.ClickedAt >= since);
+        }
+        else if (period is int d)
         {
             var since = now.AddDays(-d);
             rowsQuery = rowsQuery.Where(c => c.ClickedAt >= since);
@@ -79,6 +84,13 @@ public static class StatsEndpoints
 
         var listed = festival?.Listed.Select(b => (b.Id, b.NameEn)).ToList() ?? [];
         return Results.Ok(Summarise(rows, now, period, businesses, products, festival?.NameEn, listed));
+    }
+
+    /// <summary>Midnight at the start of the current day in the UAE (UTC+4, no daylight saving), as a UTC value for the database.</summary>
+    public static DateTimeOffset StartOfDay(DateTimeOffset now)
+    {
+        var uae = now.ToOffset(TimeSpan.FromHours(4));
+        return new DateTimeOffset(uae.Year, uae.Month, uae.Day, 0, 0, 0, uae.Offset).ToUniversalTime();
     }
 
     /// <summary>Which stage of the visit a contact tap belongs to, from the recorded source.</summary>

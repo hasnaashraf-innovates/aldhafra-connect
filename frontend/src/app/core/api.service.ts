@@ -16,8 +16,11 @@ export class ApiService {
     return environment.apiUrl.replace(/\/+$/, '');
   }
 
+  /** Categories in alphabetical order, with "Other" always last. */
   categories(): Observable<LookupItem[]> {
-    return this.http.get<LookupItem[]>(`${this.base}/api/categories`, { params: this.langParams() });
+    return this.http
+      .get<LookupItem[]>(`${this.base}/api/categories`, { params: this.langParams() })
+      .pipe(map((items) => sortCategories(items)));
   }
 
   areas(): Observable<LookupItem[]> {
@@ -47,9 +50,11 @@ export class ApiService {
   }
 
   /** Aggregated contact counts for the pilot dashboard. */
-  stats(days: number | null): Observable<PilotStats> {
+  stats(days: number | null, today = false): Observable<PilotStats> {
     let params = new HttpParams();
-    if (days) {
+    if (today) {
+      params = params.set("today", true);
+    } else if (days) {
       params = params.set("days", days);
     }
     return this.http.get<PilotStats>(`${this.base}/api/stats/pilot`, { params });
@@ -88,4 +93,16 @@ export class ApiService {
   private langParams(): HttpParams {
     return new HttpParams().set('lang', this.language.current());
   }
+}
+
+/** The category called "Other" has this id in the seed data. */
+const OTHER_CATEGORY_ID = 6;
+
+function sortCategories(items: LookupItem[]): LookupItem[] {
+  return [...items].sort((a, b) => {
+    if (a.id === OTHER_CATEGORY_ID) return 1;
+    if (b.id === OTHER_CATEGORY_ID) return -1;
+    const locale = /[\u0600-\u06FF]/.test(a.name) ? 'ar' : 'en';
+    return a.name.localeCompare(b.name, locale);
+  });
 }

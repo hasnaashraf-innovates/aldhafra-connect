@@ -86,4 +86,24 @@ public class StatsTests
 
         Assert.Equal(5, stats.TopProducts.Count);
     }
+
+    [Fact]
+    public void StartOfDay_is_midnight_in_the_uae()
+    {
+        // 20:37 UTC on 14 Dec is 00:37 on 15 Dec in the UAE, so the day began at 20:00 UTC on 14 Dec.
+        var start = StatsEndpoints.StartOfDay(new DateTimeOffset(2026, 12, 14, 20, 37, 0, TimeSpan.Zero));
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 14, 20, 0, 0, TimeSpan.Zero), start);
+        Assert.Equal(TimeSpan.Zero, start.Offset);
+    }
+
+    [Fact]
+    public void StartOfDay_during_the_day_is_the_same_uae_date()
+    {
+        // 08:00 UTC on 15 Dec is 12:00 in the UAE, so the day began at 20:00 UTC on 14 Dec.
+        var start = StatsEndpoints.StartOfDay(new DateTimeOffset(2026, 12, 15, 8, 0, 0, TimeSpan.Zero));
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 14, 20, 0, 0, TimeSpan.Zero), start);
+        Assert.Equal(TimeSpan.Zero, start.Offset);
+    }
 }

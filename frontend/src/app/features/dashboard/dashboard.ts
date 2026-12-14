@@ -10,6 +10,7 @@ import { Loading } from '../../shared/loading';
 
 interface Period {
   days: number | null;
+  today?: boolean;
   key: string;
 }
 
@@ -31,7 +32,7 @@ interface Period {
         </div>
         <div class="periods" role="group" [attr.aria-label]="'dashboard.period' | translate">
           @for (p of periods; track p.key) {
-            <button type="button" class="period" [class.on]="days() === p.days" (click)="setPeriod(p.days)">
+            <button type="button" class="period" [class.on]="period() === p" (click)="setPeriod(p)">
               {{ 'dashboard.' + p.key | translate }}
             </button>
           }
@@ -61,15 +62,10 @@ interface Period {
             <span class="kpi-num">{{ s.contactsInstagram }}</span>
             <span class="kpi-label">{{ 'dashboard.instagram' | translate }}</span>
           </div>
-          <div class="kpi">
-            <span class="kpi-num">{{ s.publishedBusinesses }}</span>
-            <span class="kpi-label">{{ 'dashboard.businesses' | translate }}</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-num">{{ s.publishedProducts }}</span>
-            <span class="kpi-label">{{ 'dashboard.products' | translate }}</span>
-          </div>
         </section>
+        <p class="on-site">
+          {{ 'dashboard.onSite' | translate: { businesses: s.publishedBusinesses, products: s.publishedProducts } }}
+        </p>
 
         @if (s.festival; as f) {
           <section class="liwa">
@@ -202,7 +198,8 @@ interface Period {
     .sub {
       margin: 0;
       max-inline-size: 40em;
-      line-height: 1.55;
+      font: var(--mat-sys-body-small);
+      line-height: 1.5;
       color: var(--mat-sys-on-surface-variant);
     }
     .periods {
@@ -239,6 +236,11 @@ interface Period {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 12px;
+    }
+    .on-site {
+      margin: 10px 0 0;
+      color: var(--mat-sys-on-surface-variant);
+      font: var(--mat-sys-body-small);
     }
     .kpi {
       display: flex;
@@ -452,10 +454,10 @@ export class Dashboard {
   protected readonly periods: Period[] = [
     { days: null, key: 'periodAll' },
     { days: 7, key: 'period7' },
-    { days: 1, key: 'period1' },
+    { days: null, today: true, key: 'periodToday' },
   ];
 
-  protected readonly days = signal<number | null>(null);
+  protected readonly period = signal<Period>(this.periods[0]);
   protected readonly stats = signal<PilotStats | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
@@ -464,15 +466,15 @@ export class Dashboard {
     this.load();
   }
 
-  protected setPeriod(days: number | null): void {
-    this.days.set(days);
+  protected setPeriod(p: Period): void {
+    this.period.set(p);
     this.load();
   }
 
   protected load(): void {
     this.loading.set(true);
     this.failed.set(false);
-    this.api.stats(this.days()).subscribe({
+    this.api.stats(this.period().days, this.period().today === true).subscribe({
       next: (s) => {
         this.stats.set(s);
         this.loading.set(false);

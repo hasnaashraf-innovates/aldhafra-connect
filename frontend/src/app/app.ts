@@ -23,7 +23,7 @@ import { SavedService } from './core/saved.service';
         <nav class="nav" aria-label="Main">
           <a class="nav-link" routerLink="/businesses" routerLinkActive="active">{{ 'nav.browse' | translate }}</a>
           <a class="nav-link" routerLink="/events/liwa-festival" routerLinkActive="active">{{ 'nav.liwa' | translate }}</a>
-          <a class="nav-link" routerLink="/saved" routerLinkActive="active">♥ {{ 'nav.saved' | translate }}@if (saved.count() > 0) { ({{ saved.count() }}) }</a>
+          <a class="nav-link" routerLink="/saved" routerLinkActive="active">♥ {{ 'nav.saved' | translate }}@if (saved.count() > 0) { <bdi class="saved-count">({{ saved.count() }})</bdi> }</a>
           <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">{{ 'nav.dashboard' | translate }}</a>
         </nav>
 
@@ -55,6 +55,9 @@ import { SavedService } from './core/saved.service';
     </footer>
   `,
   styles: `
+    .saved-count {
+      margin-inline-start: 0.3em;
+    }
     :host {
       display: flex;
       flex-direction: column;
