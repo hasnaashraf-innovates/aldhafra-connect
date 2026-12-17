@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 import { Observable, map } from 'rxjs';
-import { BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, PagedResult, PilotStats } from './models';
+import { AdminBusiness, BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, Me, OwnerLink, PagedResult, PilotStats } from './models';
 import { SourceService } from './source.service';
 
 @Injectable({ providedIn: 'root' })
@@ -58,6 +58,38 @@ export class ApiService {
       params = params.set("days", days);
     }
     return this.http.get<PilotStats>(`${this.base}/api/stats/pilot`, { params });
+  }
+
+  /** Who is signed in. The sign-in interceptor adds the token. */
+  me(): Observable<Me> {
+    return this.http.get<Me>(`${this.base}/api/me`);
+  }
+
+  /** The signed-in owner's own contact counts. */
+  ownerStats(days: number | null, today = false): Observable<PilotStats> {
+    let params = new HttpParams();
+    if (today) {
+      params = params.set('today', true);
+    } else if (days) {
+      params = params.set('days', days);
+    }
+    return this.http.get<PilotStats>(`${this.base}/api/owner/stats`, { params });
+  }
+
+  adminBusinesses(): Observable<AdminBusiness[]> {
+    return this.http.get<AdminBusiness[]>(`${this.base}/api/admin/businesses`);
+  }
+
+  adminOwners(): Observable<OwnerLink[]> {
+    return this.http.get<OwnerLink[]>(`${this.base}/api/admin/owners`);
+  }
+
+  adminAddOwner(email: string, businessId: number): Observable<OwnerLink> {
+    return this.http.post<OwnerLink>(`${this.base}/api/admin/owners`, { email, businessId });
+  }
+
+  adminRemoveOwner(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/api/admin/owners/${id}`);
   }
 
   /** The display name of a business or an event, for printable pages. */

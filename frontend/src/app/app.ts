@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from './core/auth.service';
 import { LanguageService } from './core/language.service';
 import { SavedService } from './core/saved.service';
 
@@ -26,6 +27,14 @@ import { SavedService } from './core/saved.service';
           <a class="nav-link" routerLink="/saved" routerLinkActive="active">♥ {{ 'nav.saved' | translate }}@if (saved.count() > 0) { <bdi class="saved-count">({{ saved.count() }})</bdi> }</a>
           <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">{{ 'nav.dashboard' | translate }}</a>
         </nav>
+
+        @if (auth.enabled) {
+          @if (auth.isSignedIn()) {
+            <a class="nav-link account" routerLink="/account" routerLinkActive="active">{{ 'nav.account' | translate }}</a>
+          } @else {
+            <button mat-stroked-button class="signin" type="button" (click)="auth.signIn()">{{ 'nav.signIn' | translate }}</button>
+          }
+        }
 
         <button
           mat-stroked-button
@@ -170,4 +179,5 @@ import { SavedService } from './core/saved.service';
 export class App {
   protected readonly language = inject(LanguageService);
   protected readonly saved = inject(SavedService);
+  protected readonly auth = inject(AuthService);
 }

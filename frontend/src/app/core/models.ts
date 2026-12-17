@@ -102,3 +102,31 @@ export interface PilotStats {
   byDay: DayCount[];
   festival: FestivalStats | null;
 }
+
+/** The signed-in person: their verified email, whether they are an admin and the business they own, if any. */
+export interface MeBusiness {
+  id: number;
+  slug: string;
+  nameEn: string;
+  nameAr: string | null;
+}
+
+export interface Me {
+  email: string;
+  isAdmin: boolean;
+  business: MeBusiness | null;
+}
+
+export interface OwnerLink {
+  id: number;
+  email: string;
+  businessId: number;
+  businessName: string;
+}
+
+export interface AdminBusiness {
+  id: number;
+  slug: string;
+  nameEn: string;
+  isPublished: boolean;
+}

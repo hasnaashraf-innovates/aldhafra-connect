@@ -9,7 +9,10 @@
     "language": "العربية",
     "liwa": "Liwa Festival",
     "dashboard": "Dashboard",
-    "saved": "Saved"
+    "saved": "Saved",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "account": "My account"
   },
   "home": {
     "heroTitle": "Find local businesses in Al Dhafra",
@@ -155,5 +158,27 @@
   "gallery": {
     "prev": "Previous photo",
     "next": "Next photo"
+  },
+  "account": {
+    "eyebrow": "Your account",
+    "title": "My account",
+    "roleAdmin": "Admin",
+    "roleOwner": "Business owner",
+    "roleVisitor": "Visitor",
+    "loadFailed": "We could not load your account. Please sign in again.",
+    "ownerTitle": "Your business",
+    "ownerFor": "Contact taps for",
+    "ownerNote": "A contact tap means a visitor pressed a contact button. It does not prove that a message was sent or that anything was sold. You only see your own business.",
+    "noBusiness": "You are signed in as a visitor. No business is linked to this account yet.",
+    "adminTitle": "Admin: link owners to businesses",
+    "adminNote": "Create the owner's sign-in in Amazon Cognito, then link the same email address to their business here. The email must be verified for the link to work.",
+    "ownerEmail": "Owner's email address",
+    "business": "Business",
+    "choose": "Choose a business",
+    "unpublished": "not published",
+    "link": "Link",
+    "owners": "Linked owners",
+    "remove": "Remove",
+    "noOwners": "No owners are linked yet."
   }
 }
