@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -44,6 +44,7 @@ interface Period {
       @if (!auth.me()) {
         <div class="state-message">
           <p>{{ 'account.loadFailed' | translate }}</p>
+          <button mat-stroked-button type="button" (click)="retry()">{{ 'state.retry' | translate }}</button>
         </div>
       }
 
@@ -190,13 +191,26 @@ export class Account {
   protected readonly busy = signal(false);
   protected readonly message = signal('');
 
-  private readonly hasBusiness = computed(() => this.auth.business() !== null);
+  private statsRequested = false;
+  private adminRequested = false;
 
   constructor() {
-    queueMicrotask(() => {
-      if (this.hasBusiness()) this.loadStats();
-      if (this.auth.isAdmin()) this.loadAdmin();
+    // The account is loaded after sign-in, so wait for it, and ask once more if the first attempt failed.
+    if (!this.auth.me()) void this.auth.refreshMe();
+    effect(() => {
+      if (this.auth.business() && !this.statsRequested) {
+        this.statsRequested = true;
+        this.loadStats();
+      }
+      if (this.auth.isAdmin() && !this.adminRequested) {
+        this.adminRequested = true;
+        this.loadAdmin();
+      }
     });
+  }
+
+  protected retry(): void {
+    void this.auth.refreshMe();
   }
 
   protected setPeriod(p: Period): void {

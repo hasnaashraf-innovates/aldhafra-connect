@@ -31,6 +31,7 @@ import { SavedService } from './core/saved.service';
         @if (auth.enabled) {
           @if (auth.isSignedIn()) {
             <a class="nav-link account" routerLink="/account" routerLinkActive="active">{{ 'nav.account' | translate }}</a>
+            <button mat-stroked-button class="signin" type="button" (click)="auth.signOut()">{{ 'nav.signOut' | translate }}</button>
           } @else {
             <button mat-stroked-button class="signin" type="button" (click)="auth.signIn()">{{ 'nav.signIn' | translate }}</button>
           }

@@ -53,18 +53,20 @@ export class AuthService {
         const user = await manager.signinRedirectCallback();
         const back = (user.state as { returnUrl?: string } | undefined)?.returnUrl || '/account';
         window.history.replaceState({}, '', back);
-      } catch {
-        // A stale or repeated sign-in link: drop it and carry on as a visitor.
+      } catch (error) {
+        // A stale or repeated sign-in link: drop it and carry on as a visitor. The reason is logged (no tokens).
+        console.error('Sign-in could not be completed:', error instanceof Error ? error.message : error);
         window.history.replaceState({}, '', window.location.pathname);
       }
     } else if (params.has('error')) {
+      console.error('Cognito returned an error:', params.get('error'), params.get('error_description'));
       window.history.replaceState({}, '', window.location.pathname);
     }
 
     const user = await manager.getUser();
     if (user && !user.expired) {
       this.user.set(user);
-      await this.loadMe();
+      await this.refreshMe();
     } else if (user) {
       await manager.removeUser();
     }
@@ -93,10 +95,12 @@ export class AuthService {
     window.location.href = `${cognito}/logout?client_id=${environment.auth.clientId}&logout_uri=${returnTo}`;
   }
 
-  private async loadMe(): Promise<void> {
+  /** Asks the API who is signed in. Safe to call again, for example after a failed first attempt. */
+  async refreshMe(): Promise<void> {
     try {
       this.me.set(await new Promise<Me>((resolve, reject) => this.api.me().subscribe({ next: resolve, error: reject })));
-    } catch {
+    } catch (error) {
+      console.error('Could not load the account from the API:', (error as { status?: number })?.status ?? error);
       this.me.set(null);
     }
   }
