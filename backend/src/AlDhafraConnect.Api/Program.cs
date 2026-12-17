@@ -33,7 +33,7 @@ builder.Services.AddCors(options =>
     {
         if (allowedOrigins.Length > 0)
         {
-            policy.WithOrigins(allowedOrigins).WithMethods("GET", "POST", "DELETE").AllowAnyHeader();
+            policy.WithOrigins(allowedOrigins).WithMethods("GET", "POST", "PUT", "DELETE").AllowAnyHeader();
         }
     }));
 

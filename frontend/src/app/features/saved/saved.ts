@@ -7,6 +7,7 @@ import { ApiService } from '../../core/api.service';
 import { EnquiryService } from '../../core/enquiry.service';
 import { LanguageService } from '../../core/language.service';
 import { BusinessDetail, BusinessSummary } from '../../core/models';
+import { AuthService } from '../../core/auth.service';
 import { SavedService } from '../../core/saved.service';
 import { BusinessCard } from '../../shared/business-card';
 import { HeartButton } from '../../shared/heart-button';
@@ -31,7 +32,16 @@ interface SavedProductView {
   template: `
     <div class="page">
       <h1>{{ 'saved.title' | translate }}</h1>
-      <p class="note">ℹ️ {{ 'saved.note' | translate }}</p>
+      @if (auth.isSignedIn()) {
+        <p class="note">ℹ️ {{ 'saved.noteSignedIn' | translate }}</p>
+      } @else {
+        <p class="note">ℹ️ {{ 'saved.note' | translate }}</p>
+        @if (auth.enabled) {
+          <p class="note">
+            <button mat-button type="button" (click)="auth.signIn('/saved')">{{ 'saved.signInHint' | translate }}</button>
+          </p>
+        }
+      }
 
       @if (loading()) {
         <app-loading />
@@ -194,6 +204,7 @@ interface SavedProductView {
 export class Saved {
   protected readonly api = inject(ApiService);
   protected readonly enquiry = inject(EnquiryService);
+  protected readonly auth = inject(AuthService);
   private readonly store = inject(SavedService);
   private readonly language = inject(LanguageService);
 

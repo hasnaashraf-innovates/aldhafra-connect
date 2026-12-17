@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 import { Observable, map } from 'rxjs';
-import { AdminBusiness, BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, Me, OwnerLink, PagedResult, PilotStats } from './models';
+import { AdminBusiness, BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, Me, OwnerLink, PagedResult, PilotStats, SavedStateDto } from './models';
 import { SourceService } from './source.service';
 
 @Injectable({ providedIn: 'root' })
@@ -74,6 +74,15 @@ export class ApiService {
       params = params.set('days', days);
     }
     return this.http.get<PilotStats>(`${this.base}/api/owner/stats`, { params });
+  }
+
+  /** The signed-in visitor's saved list, kept on the server so it follows them to another phone. */
+  savedList(): Observable<SavedStateDto> {
+    return this.http.get<SavedStateDto>(`${this.base}/api/me/saved`);
+  }
+
+  replaceSavedList(state: SavedStateDto): Observable<SavedStateDto> {
+    return this.http.put<SavedStateDto>(`${this.base}/api/me/saved`, state);
   }
 
   adminBusinesses(): Observable<AdminBusiness[]> {

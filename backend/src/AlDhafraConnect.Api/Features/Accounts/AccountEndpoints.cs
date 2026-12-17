@@ -30,6 +30,8 @@ public static class AccountEndpoints
             .RequireAuthorization(AuthSetup.VerifiedPolicy)
             .WithName("GetOwnerStats").WithTags("Accounts");
 
+        app.MapSavedEndpoints();
+
         var admin = app.MapGroup("/api/admin")
             .RequireAuthorization(AuthSetup.AdminPolicy)
             .WithTags("Admin");

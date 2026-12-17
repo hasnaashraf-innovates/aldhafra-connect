@@ -142,7 +142,9 @@
     "products": "Saved products",
     "add": "Save",
     "remove": "Remove from saved",
-    "missing": "{{count}} saved item(s) are no longer available."
+    "missing": "{{count}} saved item(s) are no longer available.",
+    "noteSignedIn": "Saved to your account, so it follows you to any phone you sign in on.",
+    "signInHint": "Sign in to keep your saved items on any phone"
   },
   "voices": {
     "title": "Owner voices",

@@ -130,3 +130,9 @@ export interface AdminBusiness {
   nameEn: string;
   isPublished: boolean;
 }
+
+/** The saved list as the API stores it for a signed-in visitor. */
+export interface SavedStateDto {
+  businesses: string[];
+  products: { slug: string; id: number }[];
+}

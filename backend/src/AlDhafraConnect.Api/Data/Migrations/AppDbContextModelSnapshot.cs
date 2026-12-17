@@ -417,6 +417,39 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.SavedItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BusinessId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("SavedItems");
+                });
+
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.WhatsAppClick", b =>
                 {
                     b.Property<long>("Id")
@@ -525,6 +558,24 @@ namespace AlDhafraConnect.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.SavedItem", b =>
+                {
+                    b.HasOne("AlDhafraConnect.Api.Data.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AlDhafraConnect.Api.Data.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Business");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.WhatsAppClick", b =>
