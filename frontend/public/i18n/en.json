@@ -182,5 +182,12 @@
     "owners": "Linked owners",
     "remove": "Remove",
     "noOwners": "No owners are linked yet."
+  },
+  "welcome": {
+    "title": "Welcome to Al Dhafra Connect",
+    "text": "Discover small local businesses and contact them directly. Sign in to keep your saved items on any phone, or continue as a guest: you can browse and contact businesses without an account.",
+    "signIn": "Sign in",
+    "guest": "Continue as guest",
+    "fine": "As a guest, your saved items stay on this phone only."
   }
 }

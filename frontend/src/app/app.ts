@@ -5,10 +5,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from './core/auth.service';
 import { LanguageService } from './core/language.service';
 import { SavedService } from './core/saved.service';
+import { WelcomeCard } from './shared/welcome-card';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, TranslatePipe, WelcomeCard],
   template: `
     <header class="bar">
       <div class="bar-inner">
@@ -52,6 +53,8 @@ import { SavedService } from './core/saved.service';
     <main>
       <router-outlet />
     </main>
+
+    <app-welcome-card />
 
     <footer class="footer">
       <div class="footer-inner">
