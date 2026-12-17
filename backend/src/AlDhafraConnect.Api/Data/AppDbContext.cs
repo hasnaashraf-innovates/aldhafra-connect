@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Image> Images => Set<Image>();
     public DbSet<WhatsAppClick> WhatsAppClicks => Set<WhatsAppClick>();
     public DbSet<Event> Events => Set<Event>();
+    public DbSet<BusinessOwner> BusinessOwners => Set<BusinessOwner>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -110,6 +111,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.ToTable(t => t.HasCheckConstraint(
                 "CK_Image_Belongs_To_One_Owner",
                 "(\"BusinessId\" IS NOT NULL AND \"ProductId\" IS NULL) OR (\"BusinessId\" IS NULL AND \"ProductId\" IS NOT NULL)"));
+        });
+
+        modelBuilder.Entity<BusinessOwner>(e =>
+        {
+            e.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            e.HasIndex(x => x.Email).IsUnique();
+
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<WhatsAppClick>(e =>

@@ -176,6 +176,35 @@ namespace AlDhafraConnect.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.BusinessOwner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("BusinessOwners");
+                });
+
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -457,6 +486,17 @@ namespace AlDhafraConnect.Api.Data.Migrations
                     b.Navigation("Area");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.BusinessOwner", b =>
+                {
+                    b.HasOne("AlDhafraConnect.Api.Data.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
                 });
 
             modelBuilder.Entity("AlDhafraConnect.Api.Data.Entities.Image", b =>

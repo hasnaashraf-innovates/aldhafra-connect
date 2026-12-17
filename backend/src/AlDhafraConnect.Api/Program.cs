@@ -1,4 +1,5 @@
 using AlDhafraConnect.Api.Data;
+using AlDhafraConnect.Api.Features.Accounts;
 using AlDhafraConnect.Api.Features.Businesses;
 using AlDhafraConnect.Api.Features.ContactClicks;
 using AlDhafraConnect.Api.Features.Events;
@@ -32,7 +33,7 @@ builder.Services.AddCors(options =>
     {
         if (allowedOrigins.Length > 0)
         {
-            policy.WithOrigins(allowedOrigins).WithMethods("GET").AllowAnyHeader();
+            policy.WithOrigins(allowedOrigins).WithMethods("GET", "POST", "DELETE").AllowAnyHeader();
         }
     }));
 
@@ -54,6 +55,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
             maxRetryDelay: TimeSpan.FromSeconds(10),
             errorCodesToAdd: null));
 });
+
+// Sign-in through Amazon Cognito. Only switched on when Auth:Authority and Auth:ClientId are configured
+// (on a host, the environment variables AUTH__AUTHORITY and AUTH__CLIENTID). Otherwise the account endpoints
+// are not mapped and the public site behaves exactly as before.
+var auth = AuthSetup.Read(builder.Configuration);
+if (auth is not null)
+{
+    builder.Services.AddCognitoAuth(auth);
+}
 
 var app = builder.Build();
 
@@ -135,6 +145,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("Frontend");
 
+if (auth is not null)
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+}
+
 app.MapHealthEndpoints();
 app.MapLookupEndpoints();
 app.MapBusinessEndpoints();
@@ -142,6 +158,11 @@ app.MapEventEndpoints();
 app.MapStatsEndpoints();
 app.MapContactClickEndpoints();
 app.MapProductShareEndpoints();
+
+if (auth is not null)
+{
+    app.MapAccountEndpoints();
+}
 
 app.Run();
 return 0;
