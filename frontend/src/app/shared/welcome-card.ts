@@ -25,7 +25,7 @@ import { WelcomeService } from '../core/welcome.service';
     }
   `,
   styles: `
-    .backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.45); }
+    .backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     .card { max-inline-size: 440px; padding: 24px; border-radius: 20px; background: var(--mat-sys-surface); box-shadow: 0 12px 40px rgb(0 0 0 / 0.25); }
     .lang { float: inline-end; margin-block-start: -6px; margin-inline-end: -8px; }
     h2 { margin: 0 0 8px; }
