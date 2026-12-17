@@ -116,9 +116,16 @@ The working core is a mobile-first website that a visitor can use without an acc
 - **Browse and search:** filter by category and area (categories are alphabetical, with "Other" last), and search text across businesses and products.
 - **Direct contact:** a button opens the business's **WhatsApp** chat, or its **Instagram** chat when it has no WhatsApp number. On phones the link opens in the same tab, so it works in Safari on iPhone.
 - **Product enquiries:** "Ask about this" on a product starts a WhatsApp message that **names the product** and carries a link to a small preview page with the product's photo. Instagram cannot pre-fill text, so the message is copied for the visitor to paste into the chat.
-- **Saved (heart):** save businesses and products on the visitor's own device. Nothing is sent to the server.
+- **Saved (heart):** save businesses and products. A guest's saved items stay on the visitor's own device. A signed-in visitor's saved items are stored against their account, so they follow the visitor to another phone.
 - **Owner words, with permission:** a short "What I offer" note on a business page, and an *Owner voices* section on the dashboard with owners' comments and a short video. Each is shown only with the owner's approval.
 - **English and Arabic:** a language switch with right-to-left layout (see [Language Support](#language-support)).
+
+**Sign-in (optional for visitors):**
+- **Welcome card:** on a first visit a card offers *Sign in* or *Continue as guest*. A guest can browse and contact every business exactly as before; the choice is remembered on that device for 30 days. The card is not shown on the printable QR pages.
+- **Visitors** can create an account with an email address that Amazon Cognito verifies, to keep their saved items across devices.
+- **Business owners** see a private *My account* page with the contact counts for their own business only. Owners are linked to their business by the project owner (the admin) using the owner's verified email address.
+- **Admin** (the project owner) has an admin panel on *My account* to link or unlink an owner's email address and a business.
+- Passwords are typed only on Cognito's own sign-in page; this site and its API never see them.
 
 **Pilot dashboard (`/dashboard`, public):**
 - Contact taps for **All time, Last 7 days and Today** (today means since midnight UAE time), by channel (WhatsApp or Instagram), business, product, how the visitor arrived, and day.
@@ -151,11 +158,12 @@ The reasoning, system diagram, deployment notes and fallbacks are in **[docs/arc
 | Data access | EF Core 10 + Npgsql (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.x) |
 | Database | PostgreSQL on Neon |
 | Images and video | Cloudinary |
+| Sign-in | Amazon Cognito user pool (hosted sign-in page, authorization code flow with PKCE); the API checks the Cognito ID token |
 | Customer contact | WhatsApp click-to-chat links, or an Instagram chat link, routed through the API to record contact taps |
 | Hosting | Cloudflare Pages (website) and Back4app Containers (API, in Docker, built from this repository's `main` branch) |
-| Tests | xUnit (94 automated backend tests) |
+| Tests | xUnit (126 automated backend tests) |
 
-Authentication and CI/CD are described in [docs/architecture.md](docs/architecture.md) but are **not built yet** (see [Future Work](#future-work)); builds and deployments are currently started by hand.
+Sign-in is described in [docs/architecture.md](docs/architecture.md). The automated build and deployment pipeline is **not built yet** (see [Future Work](#future-work)); builds and deployments are currently started by hand.
 
 ---
 
@@ -173,8 +181,10 @@ Authentication and CI/CD are described in [docs/architecture.md](docs/architectu
 - A business is **published only with the owner's consent**, recorded with the date and method.
 - Owners' photos, comments, "What I offer" notes and videos are shown only with the owner's approval.
 - Profiles show the **town or area, not an exact home address**, because many participating businesses are home-based.
-- Visitors do not need an account. The only data recorded is a contact tap (business, product, channel, source, time). No name, phone number or other personal detail of a visitor is collected.
-- Saved items stay on the visitor's own device.
+- Visitors do not need an account. Browsing and contacting a business work as a guest. The only data recorded for a guest is a contact tap (business, product, channel, source, time). No name, phone number or other personal detail of a guest is collected.
+- A guest's saved items stay on the visitor's own device.
+- If a visitor chooses to sign in, Cognito holds the account and its verified email address. The API stores that email address only for the visitor's saved items and, for owners, the link to their business. It is never shown to other visitors or on any public page. Passwords are held by Cognito, not by this project.
+- The API accepts only valid Cognito ID tokens issued for this app and ignores everything else; the owner and admin endpoints answer 401 without one and 403 to the wrong role.
 - Business phone numbers are stored only in the database and are never returned by the API or committed to this repository.
 - Real business data, photos and consent records are kept outside this public repository. Secrets such as connection strings and API keys are never committed; they are held in .NET user-secrets locally and in the host's environment variables.
 
@@ -214,10 +224,11 @@ Authentication and CI/CD are described in [docs/architecture.md](docs/architectu
 | ✅ Done | Website (Angular), deployed on Cloudflare Pages: home, business list, business profile with gallery, Saved, Liwa Festival page, QR pages, pilot dashboard, English and Arabic |
 | ✅ Done | Four real, consented businesses loaded, with photos on Cloudinary |
 | ✅ Done | Owner comments and a short owner video, shown with permission |
-| ✅ Done | 94 automated backend tests |
+| ✅ Done | Sign-in with Amazon Cognito: visitor, business-owner and admin roles, owner account page, admin panel to link owners, saved items that follow a signed-in visitor, first-visit welcome card (live) |
+| ✅ Done | 126 automated backend tests, including checks on real signed tokens (wrong issuer, wrong app, expired, forged and wrong-type tokens are refused) |
 | 🟡 In progress | Testing sessions with real people ([testing log](docs/testing/testing-log.md)) |
 | ⏳ Pending | Native-speaker review of the Arabic text |
-| ⏳ Pending | Admin login and management screens, and the automated build and deployment pipeline (see [Future Work](#future-work)) |
+| ⏳ Pending | Admin screens to create and edit businesses, and the automated build and deployment pipeline (see [Future Work](#future-work)) |
 
 ---
 
@@ -225,11 +236,11 @@ Authentication and CI/CD are described in [docs/architecture.md](docs/architectu
 
 Not built yet, in rough order:
 
-1. **Login for entrepreneurs and customers.** Owners would sign in to see a dashboard of only their own business's taps and to manage their own profile; customers could keep their saved items across devices.
-2. **Admin login and management screens.** Today the project owner adds each business on the owner's behalf, with consent, using the importer command.
+1. **Self-registration and self-service for businesses.** Today the project owner creates each business on the owner's behalf, with consent, using the importer command, and links the owner's verified email address to it. A later version would let owners register their own business and edit their own profile.
+2. **Admin screens to create and edit businesses.** The admin panel currently links owners and businesses only.
 3. **Automated build and deployment** with GitHub Actions (build, test, deploy, smoke test), as described in [docs/architecture.md](docs/architecture.md).
 4. **More from the festival idea:** visitor registration and notifications, location-based suggestions, birthday offers and personalised recommendations. Each would need visitor consent, a privacy notice and enough real data first.
-5. **Reviews and ratings, a map view, and an installable app.** Online payments and delivery integration are deliberately out of scope.
+5. **Reviews and ratings** from signed-in, verified visitors (held for approval, with the owner told first), **visitor account deletion, a map view, and an installable app.** Online payments and delivery integration are deliberately out of scope.
 
 ---
 

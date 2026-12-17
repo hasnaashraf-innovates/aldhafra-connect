@@ -10,7 +10,7 @@
 
 > This document records the selected technology choices and architecture. Parts of it describe the **planned** design, so the table below shows what is built today. The README describes what works from a visitor's point of view.
 
-### Implementation status (15 December 2026)
+### Implementation status (17 December 2026)
 
 | Area | Status |
 |---|---|
@@ -18,10 +18,11 @@
 | PostgreSQL on Neon (production database with real, consented listings; separate development database with labelled test data) | Built |
 | Cloudinary images and one short video | Built |
 | Website (Angular): home, business list and profile, gallery, Saved, Liwa Festival page, QR pages, pilot dashboard, English and Arabic | Built and deployed on Cloudflare Pages |
-| xUnit tests (94) | Built |
-| Admin login (Identity and JWT) and admin screens | **Not built.** Businesses are added by the project owner with the importer command. |
+| xUnit tests (126) | Built |
+| Sign-in with Amazon Cognito: visitor, business-owner and admin roles, owner account page, admin panel to link owners, saved items that follow a signed-in visitor, first-visit welcome card | Built and deployed (section 6) |
+| Admin screens to create and edit businesses | **Not built.** Businesses are added by the project owner with the importer command. |
 | GitHub Actions workflow (`ci-cd.yml`) and automated deployment | **Not built.** Builds and deployments are started by hand. Section 7 describes the planned pipeline. |
-| Business-owner and customer login, per-owner dashboards | **Not built.** Planned as future work. |
+| Business self-registration, owner editing of their own profile, reviews | **Not built.** Planned as future work. |
 
 ---
 
@@ -61,7 +62,7 @@ Foundations included in the MVP:
 | **Why** | The developer's strongest skill. Fast, well documented, with built-in OpenAPI document generation. |
 | **Platform version** | **.NET 10 (LTS)**, supported until November 2028. Projects target `net10.0`, and a `global.json` in `backend/` pins the .NET 10 SDK so local builds, CI and Docker use the same version. (.NET 8 reached end of support in November 2026.) |
 | **Structure** | **One project organised by feature** (`Features/Businesses`, `Features/Products`, …). It can be split into more projects later if it grows. |
-| **API style** | REST + JSON. The OpenAPI document is generated with `Microsoft.AspNetCore.OpenApi` (see the Swagger UI note below). Public endpoints need no login to read; admin endpoints are protected. |
+| **API style** | REST + JSON. The OpenAPI document is generated with `Microsoft.AspNetCore.OpenApi` (see the Swagger UI note below). Public endpoints need no login to read; account, owner and admin endpoints require a valid Cognito ID token. |
 | **Packaging** | A multi-stage **Dockerfile** in `backend/`. Build image: `mcr.microsoft.com/dotnet/sdk:10.0`. Runtime image: `mcr.microsoft.com/dotnet/aspnet:10.0`. Docker is used because the API host (Back4app Containers) runs .NET applications as containers. |
 | **Statelessness** | The API stores nothing on its own disk. Data goes to PostgreSQL and images go to Cloudinary, because the host's file system is reset on every restart. |
 | **Complexity** | Low |
@@ -128,17 +129,19 @@ No other consent-management features are planned for the MVP.
 | **Complexity** | Low |
 | **Needed for MVP?** | Yes |
 
-## 6. Login: ASP.NET Core Identity + JWT (admin first)
+## 6. Login: Amazon Cognito (visitors, owners, admin)
 
 | | |
 |---|---|
-| **Visitors and residents** | **No login.** Browsing has no barriers. |
-| **MVP** | **Admin login and the `Admin` role only.** The admin adds and manages business profiles **with each business owner's consent**. This suits a small pilot group who mainly use WhatsApp. |
-| **Status** | **Not built yet.** The project owner adds businesses with the importer command, with the owner's consent. |
-| **Deferred** | `BusinessOwner` role, business-owner login and all self-service features (owners editing their own profiles), customer accounts. |
-| **Complexity** | Medium |
-| **Needed for MVP?** | Admin login only |
-| **Later** | Business-owner login and self-service editing, phone/WhatsApp code login, reviews from verified customers |
+| **Guests** | **No login needed.** Browsing and contacting businesses have no barriers. A first-visit welcome card offers *Sign in* or *Continue as guest*; the guest choice is kept in the browser for 30 days. |
+| **Identity provider** | An **Amazon Cognito user pool** (sign-in by email, self-registration with email verification, password reset). The website uses Cognito's hosted sign-in page with the **authorization code flow and PKCE** (`oidc-client-ts`); the site and API never see a password. |
+| **API check** | ASP.NET Core JWT bearer validation of the Cognito **ID token** only: issuer, audience (the app client), lifetime and `token_use = id` are checked, and access tokens are refused. Authentication is switched on only when `AUTH__AUTHORITY` and `AUTH__CLIENTID` are set; without them the account endpoints do not exist (404) and the public API is unchanged. |
+| **Roles** | **Admin:** the Cognito group `Admin`. **Business owner:** not a Cognito group. The admin links a verified email address to one business in the `BusinessOwners` table, and the owner endpoints use that link. **Visitor:** any other signed-in, email-verified user. |
+| **Endpoints** | `GET /api/me`; `GET /api/owner/stats` (own business only); `GET/PUT/DELETE /api/me/saved`; admin: `GET /api/admin/businesses`, `GET/POST /api/admin/owners`, `DELETE /api/admin/owners/{id}`. 401 without a valid token, 403 for the wrong role or an unverified email. |
+| **Stored data** | `BusinessOwners` (email, business) and `SavedItems` (email, business, optional product). Emails are stored lower-case and are not exposed publicly. |
+| **Saved items** | A guest's list stays in the browser. On sign-in the browser list is merged with the account list, which is then kept on the server; on sign-out the browser list is cleared. |
+| **Pilot limits** | Cognito's default email sender allows a limited number of verification emails per day, which is enough for a small pilot. Businesses are still created by the project owner; owners are linked by the admin. |
+| **Later** | Business self-registration and self-service editing, admin screens to create and edit businesses, reviews from signed-in verified visitors, visitor account deletion |
 
 ## 7. Hosting and deployment
 
@@ -186,7 +189,7 @@ Implementation details:
 | `CLOUDFLARE_ACCOUNT_ID` | Wrangler deploy target |
 | `NEON_CONNECTION_STRING` | Applying EF Core migrations |
 
-**Back4app environment variables** (set in the Back4app dashboard, never in the repo): database connection string, Cloudinary credentials, JWT signing key, allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`. Back4app accepts upper-case variable names only, so the connection string is set as `CONNECTIONSTRINGS__DEFAULT`; ASP.NET Core reads configuration keys without regard to letter case, so this is read as `ConnectionStrings:Default`.
+**Back4app environment variables** (set in the Back4app dashboard, never in the repo): database connection string, Cloudinary credentials, the Cognito authority and app client ID (`AUTH__AUTHORITY`, `AUTH__CLIENTID`; public values, not secrets), allowed CORS origin, `ASPNETCORE_ENVIRONMENT=Production`. Back4app accepts upper-case variable names only, so the connection string is set as `CONNECTIONSTRINGS__DEFAULT`; ASP.NET Core reads configuration keys without regard to letter case, so this is read as `ConnectionStrings:Default`.
 
 **API port:** the ASP.NET Core API **must listen on the port provided by the host** through the `PORT` environment variable when it is set, on all interfaces (`0.0.0.0`); otherwise it uses the container default (8080, matching the Dockerfile). Back4app detects the container port automatically and can also be given it explicitly. The host's health check path is set to `/health`, because the API has no page at `/`.
 
@@ -249,11 +252,11 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 | Figma | A polished design for the presentation | Optional |
 | Google Lighthouse | Phone speed and accessibility checks | Yes |
 
-**MVP screens** (screens 1 to 3 are built, together with a public pilot dashboard, a Saved page, the Liwa Festival page and printable QR pages; screens 4 to 6 are planned):
+**MVP screens** (screens 1 to 3 are built, together with a public pilot dashboard, a Saved page, the Liwa Festival page, printable QR pages, sign-in, the owner account page and an admin panel to link owners; screens 5 and 6 are planned):
 1. Home page with categories and search
 2. Business list with filters
 3. Business profile with products and the WhatsApp button
-4. Admin login
+4. Admin login (built: Cognito sign-in and an admin panel to link owners)
 5. Admin: add/edit businesses and products
 6. Admin: dashboard showing contact clicks
 
@@ -277,11 +280,11 @@ If any remaining check fails and cannot be fixed quickly, switch to the API fall
 
 | MVP (build now) | Later |
 |---|---|
-| Business profiles with area and service-area note (added by the admin with owner consent) | Business-owner login and self-service editing |
+| Business profiles with area and service-area note (added by the admin with owner consent) | Business self-registration and self-service editing |
 | Product showcase with photos | Customer reviews and ratings |
 | Browse and filter by category and area; text search | Full Arabic translation across every screen (stretch goal) |
 | Contact button (WhatsApp or Instagram) that records clicks | Map view |
-| Admin login (Admin role only) and admin screens | A wider events directory and visitor experiences beyond the Liwa Festival pilot page |
+| Admin login (Admin group) and an admin panel to link owners; screens to create and edit businesses come later | A wider events directory and visitor experiences beyond the Liwa Festival pilot page |
 | Liwa Festival pilot page, printable QR pages (QR visits counted as a source), optional offer line | Visitor registration and notifications, location-based suggestions, personalised offers and recommendations (each would need consent, a privacy notice and enough real data) |
 | Dashboard of contact clicks (potential customer contacts). **Built as a public pilot dashboard.** | Install-to-home-screen, Flutter app |
 | Phone-friendly, English-first site with ngx-translate and explicit RTL foundations | Payments or delivery integration (deliberately left out) |

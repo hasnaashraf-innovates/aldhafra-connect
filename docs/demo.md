@@ -13,7 +13,7 @@ This page collects the ways to see Al Dhafra Connect working. It is a hackathon 
 | **Video: phone walkthrough** | https://youtu.be/6UKyxnJyEW0 |
 | **Testing log (real testers)** | [docs/testing/testing-log.md](testing/testing-log.md) |
 
-No account or install is needed. The first request after a quiet period can take a little longer while the service wakes up.
+No account or install is needed to browse and contact businesses; a first-visit card offers *Sign in* or *Continue as guest*. The first request after a quiet period can take a little longer while the service wakes up.
 
 ## What the videos show
 
@@ -31,6 +31,7 @@ The Liwa Festival brings many visitors to Al Dhafra. The project shows how those
 2. Open a business, swipe the photos, and press the contact button.
 3. Save a business with the heart and find it under **Saved**.
 4. Open the **Dashboard** and switch between the time periods.
+5. Optional: choose **Sign in**, create a visitor account (Cognito sends a verification code to your email), save a business, sign out and sign in again: your saved items come back. Owners and the admin see an extra **My account** page.
 
 ## Honest notes
 
@@ -40,4 +41,4 @@ The Liwa Festival brings many visitors to Al Dhafra. The project shows how those
 
 ## Who tested it
 
-Two real people outside the project have used the live site, and their findings led to fixes. The sessions, with roles only, are in the [testing log](testing/testing-log.md).
+Three real people outside the project have used the live site, and their findings led to fixes. The sessions, with roles only, are in the [testing log](testing/testing-log.md). Sign-in was added after those sessions, so it has been tested by the project owner and by automated tests, not yet by outside testers.

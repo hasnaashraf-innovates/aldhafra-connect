@@ -13,7 +13,7 @@ Open `http://localhost:4200`. The development build calls the API on `http://loc
 
 ## Build for production
 
-Set `apiUrl` in `src/environments/environment.ts` to the API's address, then run:
+Set `apiUrl` in `src/environments/environment.ts` to the API's address. The `auth` block in the same file holds the public Cognito authority and app client ID, and the sign-in address of the site must be allowed in the Cognito app client. Then run:
 
 ```bash
 ng build
@@ -23,9 +23,9 @@ The output is in `dist/frontend/browser`. It includes a `_redirects` file so tha
 
 ## Layout
 
-- `src/app/core`: API, language, saved-items, source-tracking and enquiry services.
-- `src/app/shared`: business card, photo gallery, heart button and loading components.
-- `src/app/features`: home, businesses, events (the Liwa Festival page), saved, dashboard and poster (printable QR pages).
+- `src/app/core`: API, language, saved-items, source-tracking, enquiry, sign-in (`auth.service.ts`, token interceptor, route guard) and welcome-card services.
+- `src/app/shared`: business card, photo gallery, heart button, loading and welcome-card components.
+- `src/app/features`: home, businesses, events (the Liwa Festival page), saved, account (owner stats and the admin panel), dashboard and poster (printable QR pages).
 - `public/i18n`: `en.json` and `ar.json` text.
 
 ## Tests
