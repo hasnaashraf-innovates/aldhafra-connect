@@ -11,10 +11,11 @@ import { OwnerOffer } from './owner-offer';
 import { Gallery } from '../../shared/gallery';
 import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
+import { ProductFeedback } from '../../shared/product-feedback';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback],
   template: `
     <div class="page">
       <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
@@ -72,6 +73,7 @@ import { Loading } from '../../shared/loading';
                             <span class="tag">{{ 'detail.customisable' | translate }}</span>
                           }
                         </div>
+                        <app-product-feedback [productId]="p.id" />
                         @if (b.contactUrl; as contactUrl) {
                           <a
                             class="ask"

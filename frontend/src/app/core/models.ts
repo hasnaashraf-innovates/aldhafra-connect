@@ -136,3 +136,52 @@ export interface SavedStateDto {
   businesses: string[];
   products: { slug: string; id: number }[];
 }
+
+export interface ReviewView {
+  id: number;
+  name: string;
+  stars: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+/** What anyone may see about a product. There is deliberately no dislike figure here. */
+export interface FeedbackView {
+  likes: number;
+  reviewCount: number;
+  averageStars: number | null;
+  reviews: ReviewView[];
+}
+
+export interface MyReview {
+  stars: number;
+  comment: string | null;
+  displayName: string;
+}
+
+export interface MyFeedback {
+  vote: number;
+  review: MyReview | null;
+}
+
+export interface TopLikedProduct {
+  productId: number;
+  name: string;
+  nameAr: string | null;
+  businessSlug: string;
+  businessName: string;
+  businessNameAr: string | null;
+  image: string | null;
+  likes: number;
+}
+
+/** Per-product figures shown only to the owner of that business and to the admin. */
+export interface ProductFeedbackRow {
+  productId: number;
+  product: string;
+  business: string;
+  likes: number;
+  dislikes: number;
+  reviews: number;
+  averageStars: number | null;
+}

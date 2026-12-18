@@ -134,7 +134,10 @@
       "businessQr": "Business QR code",
       "direct": "Website (direct)"
     },
-    "liwaQrByBusiness": "Contacts from festival QR codes, by business"
+    "liwaQrByBusiness": "Contacts from festival QR codes, by business",
+    "topLikedTitle": "Most liked products",
+    "topLikedNote": "The three products liked by the most signed-in visitors.",
+    "topLikedNone": "No likes yet. Signed-in visitors can like products on each business page."
   },
   "saved": {
     "title": "Saved",
@@ -183,7 +186,13 @@
     "link": "Link",
     "owners": "Linked owners",
     "remove": "Remove",
-    "noOwners": "No owners are linked yet."
+    "noOwners": "No owners are linked yet.",
+    "feedbackTitle": "Likes and reviews",
+    "feedbackNote": "Likes, dislikes and reviews for each product. Dislike counts are shown only to the business owner and the admin.",
+    "feedbackNone": "No products to show yet.",
+    "colProduct": "Product",
+    "colBusiness": "Business",
+    "colReviews": "Reviews"
   },
   "welcome": {
     "title": "Welcome to Al Dhafra Connect",
@@ -207,7 +216,9 @@
     "businessText": "A business is listed only with its owner's consent. Phone numbers are never shown on the site. A business owner who signs in sees only the contact counts for their own business.",
     "contactTitle": "Questions and removal",
     "contactText": "To ask a question or to have your account data removed, write to hasnaashrafs2026@gmail.com.",
-    "back": "Back to home"
+    "back": "Back to home",
+    "reviewsTitle": "Likes and reviews",
+    "reviewsText": "Likes, dislikes and reviews need a signed-in account, so one person cannot vote many times. A like is counted publicly. A dislike is counted but shown only to the business owner and the project admin. A review shows the name you type, your rating, your comment and the date to everyone. Your email address is stored with your votes and reviews but is never shown. You can delete your own review at any time, and the admin can remove a review that is inappropriate."
   },
   "terms": {
     "title": "Terms of use",
@@ -219,7 +230,28 @@
     "accountsTitle": "Accounts",
     "accountsText": "Signing in is optional. Please use your own email address and keep your account details to yourself. The site is a pilot, so it may be changed, paused or removed at any time.",
     "useTitle": "Using the site fairly",
-    "useText": "Please do not misuse the site, try to break it, or use it to bother the businesses listed here.",
+    "useText": "Please do not misuse the site, try to break it, or use it to bother the businesses listed here. Reviews are public: keep them honest and respectful, and expect the admin to remove any that are not.",
     "privacyLink": "Privacy"
+  },
+  "feedback": {
+    "like": "Like",
+    "dislike": "Dislike",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet. Be the first to write one.",
+    "verified": "Verified visitor",
+    "adminDelete": "Delete (admin)",
+    "signInToVote": "Sign in to like, dislike or review a product.",
+    "signInToReview": "Sign in to write a review.",
+    "writeYours": "Write a review",
+    "editYours": "Your review",
+    "rating": "Rating",
+    "name": "Name shown with your review",
+    "comment": "Comment (optional)",
+    "publicNote": "Your name, rating and comment are shown to everyone. Your email is never shown.",
+    "post": "Post review",
+    "update": "Update review",
+    "deleteMine": "Delete my review",
+    "pickStars": "Choose a rating from 1 to 5 stars.",
+    "failed": "Something went wrong. Please check the name and try again."
   }
 }

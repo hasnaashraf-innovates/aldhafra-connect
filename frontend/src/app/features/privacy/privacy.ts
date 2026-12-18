@@ -30,5 +30,5 @@ import { TranslatePipe } from '@ngx-translate/core';
   `,
 })
 export class Privacy {
-  protected readonly sections = ['guest', 'signIn', 'saved', 'business', 'contact'];
+  protected readonly sections = ['guest', 'signIn', 'saved', 'reviews', 'business', 'contact'];
 }

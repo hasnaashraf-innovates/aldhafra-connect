@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 import { Observable, map } from 'rxjs';
-import { AdminBusiness, BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, LookupItem, Me, OwnerLink, PagedResult, PilotStats, SavedStateDto } from './models';
+import { AdminBusiness, BusinessDetail, BusinessQuery, BusinessSummary, EventDetail, FeedbackView, LookupItem, Me, MyFeedback, MyReview, OwnerLink, PagedResult, PilotStats, ProductFeedbackRow, SavedStateDto, TopLikedProduct } from './models';
 import { SourceService } from './source.service';
 
 @Injectable({ providedIn: 'root' })
@@ -83,6 +83,40 @@ export class ApiService {
 
   replaceSavedList(state: SavedStateDto): Observable<SavedStateDto> {
     return this.http.put<SavedStateDto>(`${this.base}/api/me/saved`, state);
+  }
+
+  /** Public: like count and published reviews of a product. */
+  feedback(productId: number): Observable<FeedbackView> {
+    return this.http.get<FeedbackView>(`${this.base}/api/products/${productId}/feedback`);
+  }
+
+  topLiked(): Observable<TopLikedProduct[]> {
+    return this.http.get<TopLikedProduct[]>(`${this.base}/api/stats/top-liked`);
+  }
+
+  myFeedback(productId: number): Observable<MyFeedback> {
+    return this.http.get<MyFeedback>(`${this.base}/api/me/products/${productId}/feedback`);
+  }
+
+  vote(productId: number, value: number): Observable<unknown> {
+    return this.http.put(`${this.base}/api/me/products/${productId}/vote`, { value });
+  }
+
+  saveReview(productId: number, stars: number, comment: string, displayName: string): Observable<MyReview> {
+    return this.http.put<MyReview>(`${this.base}/api/me/products/${productId}/review`, { stars, comment, displayName });
+  }
+
+  deleteMyReview(productId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/api/me/products/${productId}/review`);
+  }
+
+  adminDeleteReview(reviewId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/api/admin/reviews/${reviewId}`);
+  }
+
+  /** Owner (own business) or admin (all): likes, dislikes and reviews per product. */
+  ownerFeedback(): Observable<ProductFeedbackRow[]> {
+    return this.http.get<ProductFeedbackRow[]>(`${this.base}/api/owner/feedback`);
   }
 
   adminBusinesses(): Observable<AdminBusiness[]> {

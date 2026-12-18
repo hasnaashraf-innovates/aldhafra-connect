@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { AdminBusiness, NameCount, OwnerLink, PilotStats } from '../../core/models';
+import { AdminBusiness, NameCount, OwnerLink, PilotStats, ProductFeedbackRow } from '../../core/models';
 import { Loading } from '../../shared/loading';
 
 interface Period {
@@ -100,6 +100,47 @@ interface Period {
         </section>
       }
 
+      @if (auth.business() || auth.isAdmin()) {
+        <section class="card">
+          <h2>{{ 'account.feedbackTitle' | translate }}</h2>
+          <p class="note">{{ 'account.feedbackNote' | translate }}</p>
+          @if (!feedback().length) {
+            <p class="empty">{{ 'account.feedbackNone' | translate }}</p>
+          } @else {
+            <div class="table-wrap">
+              <table class="fb">
+                <thead>
+                  <tr>
+                    <th>{{ 'account.colProduct' | translate }}</th>
+                    @if (auth.isAdmin()) {
+                      <th>{{ 'account.colBusiness' | translate }}</th>
+                    }
+                    <th>👍</th>
+                    <th>👎</th>
+                    <th>{{ 'account.colReviews' | translate }}</th>
+                    <th>★</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of feedback(); track r.productId) {
+                    <tr>
+                      <td>{{ r.product }}</td>
+                      @if (auth.isAdmin()) {
+                        <td>{{ r.business }}</td>
+                      }
+                      <td>{{ r.likes }}</td>
+                      <td>{{ r.dislikes }}</td>
+                      <td>{{ r.reviews }}</td>
+                      <td>{{ r.averageStars ?? '–' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+
       @if (auth.isAdmin()) {
         <section class="card">
           <h2>{{ 'account.adminTitle' | translate }}</h2>
@@ -167,6 +208,10 @@ interface Period {
     .add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-block-end: 8px; }
     .add label { display: grid; gap: 4px; font: var(--mat-sys-label-medium); }
     .add input, .add select { padding: 9px 10px; border: 1px solid var(--mat-sys-outline); border-radius: 8px; font: inherit; background: var(--mat-sys-surface); color: inherit; }
+    .table-wrap { overflow-x: auto; }
+    .fb { inline-size: 100%; border-collapse: collapse; }
+    .fb th, .fb td { padding: 8px 10px; text-align: start; border-block-end: 1px solid var(--mat-sys-outline-variant); }
+    .fb td:nth-last-child(-n + 4), .fb th:nth-last-child(-n + 4) { text-align: center; }
     .msg { margin: 6px 0; font: var(--mat-sys-body-small); }
     @media (max-width: 640px) { .two, .add { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr 1fr; } }
   `,
@@ -186,6 +231,8 @@ export class Account {
 
   protected readonly businesses = signal<AdminBusiness[]>([]);
   protected readonly owners = signal<OwnerLink[]>([]);
+  protected readonly feedback = signal<ProductFeedbackRow[]>([]);
+  private feedbackRequested = false;
   protected newEmail = '';
   protected newBusinessId: number | null = null;
   protected readonly busy = signal(false);
@@ -201,6 +248,10 @@ export class Account {
       if (this.auth.business() && !this.statsRequested) {
         this.statsRequested = true;
         this.loadStats();
+      }
+      if ((this.auth.business() || this.auth.isAdmin()) && !this.feedbackRequested) {
+        this.feedbackRequested = true;
+        this.api.ownerFeedback().subscribe({ next: (f) => this.feedback.set(f), error: () => this.feedback.set([]) });
       }
       if (this.auth.isAdmin() && !this.adminRequested) {
         this.adminRequested = true;

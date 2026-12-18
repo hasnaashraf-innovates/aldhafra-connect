@@ -5,7 +5,8 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService } from '../../core/api.service';
 import { OwnerVoices } from './owner-voices';
-import { NameCount, PilotStats } from '../../core/models';
+import { LanguageService } from '../../core/language.service';
+import { NameCount, PilotStats, TopLikedProduct } from '../../core/models';
 import { Loading } from '../../shared/loading';
 
 interface Period {
@@ -102,6 +103,30 @@ interface Period {
             <a class="liwa-link" routerLink="/events/liwa-festival">{{ 'home.liwaButton' | translate }} →</a>
           </section>
         }
+
+        <section class="panel liked">
+          <h2>{{ 'dashboard.topLikedTitle' | translate }}</h2>
+          <p class="hint">{{ 'dashboard.topLikedNote' | translate }}</p>
+          @if (!topLiked().length) {
+            <p class="empty">{{ 'dashboard.topLikedNone' | translate }}</p>
+          } @else {
+            <ol class="liked-list">
+              @for (p of topLiked(); track p.productId; let i = $index) {
+                <li>
+                  <span class="rank">{{ i + 1 }}</span>
+                  @if (p.image) {
+                    <img class="liked-photo" [src]="p.image" [alt]="localName(p.name, p.nameAr)" loading="lazy" />
+                  }
+                  <span class="liked-text">
+                    <a [routerLink]="['/businesses', p.businessSlug]">{{ localName(p.name, p.nameAr) }}</a>
+                    <span class="liked-biz">{{ localName(p.businessName, p.businessNameAr) }}</span>
+                  </span>
+                  <span class="liked-count">👍 {{ p.likes }}</span>
+                </li>
+              }
+            </ol>
+          }
+        </section>
 
         <app-owner-voices />
 
@@ -357,6 +382,16 @@ interface Period {
       font: var(--mat-sys-label-large);
       font-weight: 700;
     }
+    .liked { margin-block-end: 20px; }
+    .liked .hint { margin: 0 0 10px; font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
+    .liked-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .liked-list li { display: flex; align-items: center; gap: 12px; }
+    .rank { flex: none; display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 50%; background: #fff1d6; color: #9a4a1c; font-weight: 700; }
+    .liked-photo { flex: none; inline-size: 48px; block-size: 48px; border-radius: 10px; object-fit: cover; }
+    .liked-text { display: grid; min-inline-size: 0; flex: 1; }
+    .liked-text a { font-weight: 600; overflow-wrap: anywhere; }
+    .liked-biz { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
+    .liked-count { flex: none; font-weight: 700; }
     .panels {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -461,9 +496,16 @@ export class Dashboard {
   protected readonly stats = signal<PilotStats | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
+  protected readonly topLiked = signal<TopLikedProduct[]>([]);
+  private readonly language = inject(LanguageService);
 
   constructor() {
     this.load();
+    this.api.topLiked().subscribe({ next: (t) => this.topLiked.set(t), error: () => this.topLiked.set([]) });
+  }
+
+  protected localName(en: string, ar: string | null): string {
+    return this.language.current() === 'ar' && ar ? ar : en;
   }
 
   protected setPeriod(p: Period): void {
