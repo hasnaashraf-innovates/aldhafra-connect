@@ -3,6 +3,7 @@ using AlDhafraConnect.Api.Features.Accounts;
 using AlDhafraConnect.Api.Features.Businesses;
 using AlDhafraConnect.Api.Features.ContactClicks;
 using AlDhafraConnect.Api.Features.Events;
+using AlDhafraConnect.Api.Features.Feedback;
 using AlDhafraConnect.Api.Features.Health;
 using AlDhafraConnect.Api.Features.Lookups;
 using AlDhafraConnect.Api.Features.Stats;
@@ -156,6 +157,7 @@ app.MapLookupEndpoints();
 app.MapBusinessEndpoints();
 app.MapEventEndpoints();
 app.MapStatsEndpoints();
+app.MapFeedbackReadEndpoints();
 app.MapContactClickEndpoints();
 app.MapProductShareEndpoints();
 

@@ -1,5 +1,6 @@
 using AlDhafraConnect.Api.Data;
 using AlDhafraConnect.Api.Data.Entities;
+using AlDhafraConnect.Api.Features.Feedback;
 using AlDhafraConnect.Api.Features.Stats;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ public static class AccountEndpoints
             .WithName("GetOwnerStats").WithTags("Accounts");
 
         app.MapSavedEndpoints();
+        app.MapFeedbackAccountEndpoints();
 
         var admin = app.MapGroup("/api/admin")
             .RequireAuthorization(AuthSetup.AdminPolicy)

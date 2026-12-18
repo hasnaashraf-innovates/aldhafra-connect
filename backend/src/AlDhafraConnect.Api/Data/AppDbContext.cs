@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Event> Events => Set<Event>();
     public DbSet<BusinessOwner> BusinessOwners => Set<BusinessOwner>();
     public DbSet<SavedItem> SavedItems => Set<SavedItem>();
+    public DbSet<ProductVote> ProductVotes => Set<ProductVote>();
+    public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,6 +132,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             e.HasOne(x => x.Business).WithMany()
                 .HasForeignKey(x => x.BusinessId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Product).WithMany()
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductVote>(e =>
+        {
+            e.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            e.HasIndex(x => new { x.Email, x.ProductId }).IsUnique();
+            e.HasIndex(x => x.ProductId);
+
+            e.HasOne(x => x.Product).WithMany()
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductReview>(e =>
+        {
+            e.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            e.Property(x => x.DisplayName).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Comment).HasMaxLength(1000);
+            e.HasIndex(x => new { x.Email, x.ProductId }).IsUnique();
+            e.HasIndex(x => x.ProductId);
+
             e.HasOne(x => x.Product).WithMany()
                 .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
         });
