@@ -263,6 +263,10 @@ import { ProductFeedback } from '../../shared/product-feedback';
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 16px;
     }
+    /* When someone opens the reviews of one product, the other cards keep their own height instead of stretching. */
+    .products:has(.reviews) {
+      align-items: start;
+    }
     .product {
       position: relative;
       display: flex;
