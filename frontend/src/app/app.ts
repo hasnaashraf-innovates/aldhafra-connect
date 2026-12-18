@@ -63,7 +63,7 @@ import { WelcomeCard } from './shared/welcome-card';
           <path d="M0 32 C8 20 16 20 22 27 C28 33 34 30 40 24 V40 H0 Z" fill="#9a4a1c" />
           <path d="M0 36 C9 28 17 29 24 33 C30 36 35 35 40 31 V40 H0 Z" fill="#0f6a6d" />
         </svg>
-        <p>{{ 'footer.text' | translate }}</p>
+        <p>{{ 'footer.text' | translate }} <a routerLink="/privacy">{{ 'footer.privacy' | translate }}</a></p>
       </div>
     </footer>
   `,

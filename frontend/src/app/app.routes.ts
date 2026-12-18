@@ -28,6 +28,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./features/privacy/privacy').then((m) => m.Privacy),
+  },
+  {
     path: 'account',
     canActivate: [signedInGuard],
     loadComponent: () => import('./features/account/account').then((m) => m.Account),

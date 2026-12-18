@@ -79,7 +79,8 @@
     "retry": "Try again"
   },
   "footer": {
-    "text": "Al Dhafra Connect is a demo project. Contact clicks are counted to show how people use the site."
+    "text": "Al Dhafra Connect is a demo project. Contact clicks are counted to show how people use the site.",
+    "privacy": "Privacy"
   },
   "event": {
     "back": "Home",
@@ -191,5 +192,20 @@
     "lead": "Discover small local businesses across Al Dhafra and contact them directly.",
     "perkGuest": "Browse and contact businesses as a guest, with no account.",
     "perkAccount": "Sign in to keep your saved items on any phone."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "Al Dhafra Connect is a demo project and small pilot. This page says in plain words what the site records.",
+    "guestTitle": "Browsing as a guest",
+    "guestText": "You do not need an account to browse or to contact a business. When you press a contact button, the site counts one tap (which business and product, WhatsApp or Instagram, how you arrived, and the time). It does not record your name, phone number or email address.",
+    "signInTitle": "Signing in",
+    "signInText": "Sign-in is optional and is handled by Amazon Cognito. You type your password only on Cognito's own sign-in page; this site never sees it. Cognito holds your account and your verified email address. If you use Google to sign in, Google shares your email address with the sign-in service, and this site does not receive your Google password.",
+    "savedTitle": "Saved items",
+    "savedText": "A guest's saved items stay on that phone only. If you sign in, your saved items are stored against your email address so that they follow you to another phone. The email address is never shown to other visitors or on any public page.",
+    "businessTitle": "Businesses",
+    "businessText": "A business is listed only with its owner's consent. Phone numbers are never shown on the site. A business owner who signs in sees only the contact counts for their own business.",
+    "contactTitle": "Questions and removal",
+    "contactText": "To ask a question or to have your account data removed, write to hasnaashrafs2026@gmail.com.",
+    "back": "Back to home"
   }
 }

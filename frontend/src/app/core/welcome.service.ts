@@ -13,11 +13,16 @@ const REMEMBER_DAYS = 30;
  */
 @Injectable({ providedIn: 'root' })
 export class WelcomeService {
+  /** Pages never covered by the card: printable QR pages and the privacy notice. */
+  private static exempt(path: string): boolean {
+    return path.startsWith('/poster/') || path.startsWith('/privacy');
+  }
+
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
   private readonly guestChosen = signal(this.readChoice());
-  private readonly onPoster = signal(window.location.pathname.startsWith('/poster/'));
+  private readonly onPoster = signal(WelcomeService.exempt(window.location.pathname));
 
   readonly visible = computed(
     () => this.auth.enabled && !this.auth.isSignedIn() && !this.guestChosen() && !this.onPoster(),
@@ -26,7 +31,7 @@ export class WelcomeService {
   constructor() {
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe((e) => this.onPoster.set(e.urlAfterRedirects.startsWith('/poster/')));
+      .subscribe((e) => this.onPoster.set(WelcomeService.exempt(e.urlAfterRedirects)));
   }
 
   continueAsGuest(): void {
