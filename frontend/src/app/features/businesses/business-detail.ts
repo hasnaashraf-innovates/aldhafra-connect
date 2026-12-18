@@ -11,11 +11,12 @@ import { OwnerOffer } from './owner-offer';
 import { Gallery } from '../../shared/gallery';
 import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
+import { EqualRows } from '../../shared/equal-rows.directive';
 import { ProductFeedback } from '../../shared/product-feedback';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback, EqualRows],
   template: `
     <div class="page">
       <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
@@ -55,7 +56,7 @@ import { ProductFeedback } from '../../shared/product-feedback';
                 @if (b.contactChannel === 'instagram' && b.contactUrl) {
                   <p class="note">{{ 'detail.instagramHint' | translate }}</p>
                 }
-                <div class="products">
+                <div class="products" [appEqualRows]="['.product-name', '.product-desc', '.tags']">
                   @for (p of b.products; track p.id) {
                     <article class="product">
                       <span class="product-heart"><app-heart kind="product" [slug]="b.slug" [productId]="p.id" /></span>
@@ -290,7 +291,7 @@ import { ProductFeedback } from '../../shared/product-feedback';
       flex: 1;
       padding: 14px 16px 16px;
     }
-    /* Every card gets the same room for name, description and tags, so the like, review and Ask rows line up. Long text ends in … and the full text shows on hover. */
+    /* Name, description and tags are levelled row by row (see EqualRows), so the like, review and Ask rows line up without extra empty space. Long text ends in … and the full text shows on hover. */
     .product-name {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -298,7 +299,6 @@ import { ProductFeedback } from '../../shared/product-feedback';
       line-clamp: 2;
       overflow: hidden;
       line-height: 1.3;
-      min-block-size: 2.6em;
       margin-block: 0 6px;
     }
     .product-desc {
@@ -308,7 +308,6 @@ import { ProductFeedback } from '../../shared/product-feedback';
       line-clamp: 3;
       overflow: hidden;
       line-height: 1.5;
-      min-block-size: 4.5em;
       margin-block: 0 8px;
     }
     .tags {
@@ -316,7 +315,6 @@ import { ProductFeedback } from '../../shared/product-feedback';
       flex-wrap: wrap;
       gap: 6px;
       margin-block: 2px 4px;
-      min-block-size: 26px;
     }
     .price {
       font-weight: 700;
