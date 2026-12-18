@@ -48,6 +48,45 @@ interface Period {
         </div>
       }
 
+      @if (auth.isAdmin()) {
+        <section class="card">
+          <h2>{{ 'account.adminTitle' | translate }}</h2>
+          <p class="note">ℹ️ {{ 'account.adminNote' | translate }}</p>
+
+          <form class="add" (ngSubmit)="addOwner()">
+            <label>
+              <span>{{ 'account.ownerEmail' | translate }}</span>
+              <input type="email" name="email" [(ngModel)]="newEmail" required autocomplete="off" />
+            </label>
+            <label>
+              <span>{{ 'account.business' | translate }}</span>
+              <select name="business" [(ngModel)]="newBusinessId" required>
+                <option [ngValue]="null" disabled>{{ 'account.choose' | translate }}</option>
+                @for (b of businesses(); track b.id) {
+                  <option [ngValue]="b.id">{{ b.nameEn }}{{ b.isPublished ? '' : ' (' + ('account.unpublished' | translate) + ')' }}</option>
+                }
+              </select>
+            </label>
+            <button mat-flat-button type="submit" [disabled]="busy() || !newEmail || newBusinessId === null">
+              {{ 'account.link' | translate }}
+            </button>
+          </form>
+          @if (message(); as m) {
+            <p class="msg" role="status">{{ m }}</p>
+          }
+
+          <h3>{{ 'account.owners' | translate }}</h3>
+          @for (o of owners(); track o.id) {
+            <p class="row">
+              <span><bdi>{{ o.email }}</bdi> → <bdi>{{ o.businessName }}</bdi></span>
+              <button mat-button type="button" (click)="removeOwner(o)">{{ 'account.remove' | translate }}</button>
+            </p>
+          } @empty {
+            <p class="empty">{{ 'account.noOwners' | translate }}</p>
+          }
+        </section>
+      }
+
       @if (auth.business(); as b) {
         <section class="card">
           <h2>{{ 'account.ownerTitle' | translate }}</h2>
@@ -137,45 +176,6 @@ interface Period {
                 </tbody>
               </table>
             </div>
-          }
-        </section>
-      }
-
-      @if (auth.isAdmin()) {
-        <section class="card">
-          <h2>{{ 'account.adminTitle' | translate }}</h2>
-          <p class="note">ℹ️ {{ 'account.adminNote' | translate }}</p>
-
-          <form class="add" (ngSubmit)="addOwner()">
-            <label>
-              <span>{{ 'account.ownerEmail' | translate }}</span>
-              <input type="email" name="email" [(ngModel)]="newEmail" required autocomplete="off" />
-            </label>
-            <label>
-              <span>{{ 'account.business' | translate }}</span>
-              <select name="business" [(ngModel)]="newBusinessId" required>
-                <option [ngValue]="null" disabled>{{ 'account.choose' | translate }}</option>
-                @for (b of businesses(); track b.id) {
-                  <option [ngValue]="b.id">{{ b.nameEn }}{{ b.isPublished ? '' : ' (' + ('account.unpublished' | translate) + ')' }}</option>
-                }
-              </select>
-            </label>
-            <button mat-flat-button type="submit" [disabled]="busy() || !newEmail || newBusinessId === null">
-              {{ 'account.link' | translate }}
-            </button>
-          </form>
-          @if (message(); as m) {
-            <p class="msg" role="status">{{ m }}</p>
-          }
-
-          <h3>{{ 'account.owners' | translate }}</h3>
-          @for (o of owners(); track o.id) {
-            <p class="row">
-              <span><bdi>{{ o.email }}</bdi> → <bdi>{{ o.businessName }}</bdi></span>
-              <button mat-button type="button" (click)="removeOwner(o)">{{ 'account.remove' | translate }}</button>
-            </p>
-          } @empty {
-            <p class="empty">{{ 'account.noOwners' | translate }}</p>
           }
         </section>
       }
