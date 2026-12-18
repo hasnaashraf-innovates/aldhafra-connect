@@ -85,6 +85,19 @@ public class FeedbackEndpointTests : IClassFixture<AccountApiFactory>
     }
 
     [Fact]
+    public async Task My_feedback_includes_the_id_of_my_own_review_so_the_page_can_mark_it()
+    {
+        var s = await SeedAsync();
+        var url = $"/api/me/products/{s.ProductA}/review";
+        await Send(HttpMethod.Put, url, "other@example.com", body: new ReviewRequest(1, "no", "Lee"));
+        await Send(HttpMethod.Put, url, "me@example.com", body: new ReviewRequest(5, "yes", "Sam"));
+
+        var mine = await (await Send(HttpMethod.Get, $"/api/me/products/{s.ProductA}/feedback", "me@example.com")).Content.ReadFromJsonAsync<MyFeedback>();
+        var view = await (await Send(HttpMethod.Get, $"/api/products/{s.ProductA}/feedback")).Content.ReadFromJsonAsync<FeedbackView>();
+        Assert.Equal(view!.Reviews.Single(r => r.Name == "Sam").Id, mine!.Review!.Id);
+    }
+
+    [Fact]
     public async Task Bad_votes_and_unknown_or_unpublished_products_are_refused()
     {
         var s = await SeedAsync();

@@ -10,7 +10,7 @@ public sealed record ReviewView(int Id, string Name, int Stars, string? Comment,
 /// <summary>What anyone may see about a product: the like count and the published reviews. Dislikes are not part of it.</summary>
 public sealed record FeedbackView(int Likes, int ReviewCount, double? AverageStars, IReadOnlyList<ReviewView> Reviews);
 
-public sealed record MyReview(int Stars, string? Comment, string DisplayName);
+public sealed record MyReview(int Id, int Stars, string? Comment, string DisplayName);
 
 public sealed record MyFeedback(int Vote, MyReview? Review);
 
@@ -115,7 +115,7 @@ public static class FeedbackEndpoints
             .Where(v => v.ProductId == id && v.Email == email).Select(v => (int?)v.Value).FirstOrDefaultAsync(ct);
         var review = await db.ProductReviews.AsNoTracking()
             .Where(r => r.ProductId == id && r.Email == email)
-            .Select(r => new MyReview(r.Stars, r.Comment, r.DisplayName)).FirstOrDefaultAsync(ct);
+            .Select(r => new MyReview(r.Id, r.Stars, r.Comment, r.DisplayName)).FirstOrDefaultAsync(ct);
         return Results.Ok(new MyFeedback(vote ?? 0, review));
     }
 
@@ -178,7 +178,7 @@ public static class FeedbackEndpoints
         review.DisplayName = name;
         review.CreatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        return Results.Ok(new MyReview(review.Stars, review.Comment, review.DisplayName));
+        return Results.Ok(new MyReview(review.Id, review.Stars, review.Comment, review.DisplayName));
     }
 
     private static async Task<IResult> DeleteMyReview(int id, HttpContext http, AppDbContext db, CancellationToken ct)

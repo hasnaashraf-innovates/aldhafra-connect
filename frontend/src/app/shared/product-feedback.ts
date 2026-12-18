@@ -56,7 +56,12 @@ const NAME_KEY = 'aldhafra.reviewName';
               @if (r.comment) {
                 <p class="comment">{{ r.comment }}</p>
               }
-              @if (auth.isAdmin()) {
+              @if (mine()?.review?.id === r.id) {
+                <p class="actions">
+                  <button type="button" class="link" (click)="startEdit()">{{ 'feedback.editMine' | translate }}</button>
+                  <button type="button" class="link danger" (click)="deleteMine()">{{ 'feedback.deleteMine' | translate }}</button>
+                </p>
+              } @else if (auth.isAdmin()) {
                 <button type="button" class="link danger" (click)="adminDelete(r.id)">{{ 'feedback.adminDelete' | translate }}</button>
               }
             </div>
@@ -64,7 +69,7 @@ const NAME_KEY = 'aldhafra.reviewName';
         }
 
         @if (auth.enabled) {
-          @if (auth.isSignedIn()) {
+          @if (auth.isSignedIn() && (!mine()?.review || editing())) {
             <form class="form" (submit)="submit($event)">
               <h4>{{ (mine()?.review ? 'feedback.editYours' : 'feedback.writeYours') | translate }}</h4>
               <div class="pick" role="group" [attr.aria-label]="'feedback.rating' | translate">
@@ -90,11 +95,11 @@ const NAME_KEY = 'aldhafra.reviewName';
                   {{ (mine()?.review ? 'feedback.update' : 'feedback.post') | translate }}
                 </button>
                 @if (mine()?.review) {
-                  <button type="button" class="link danger" (click)="deleteMine()">{{ 'feedback.deleteMine' | translate }}</button>
+                  <button type="button" class="link" (click)="cancelEdit()">{{ 'feedback.cancel' | translate }}</button>
                 }
               </div>
             </form>
-          } @else {
+          } @else if (!auth.isSignedIn()) {
             <p class="hint">
               {{ 'feedback.signInToReview' | translate }}
               <button type="button" class="link" (click)="signIn()">{{ 'welcome.signIn' | translate }}</button>
@@ -122,6 +127,7 @@ const NAME_KEY = 'aldhafra.reviewName';
     .avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; color: #fff; font-weight: 700; }
     .review-body { min-inline-size: 0; }
     .review-body p { margin: 0; }
+    .actions { display: flex; gap: 14px; margin-block-start: 4px !important; }
     .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
     .verified { font-size: 0.75rem; color: #0f6a6d; }
     .stars { color: #c98512; }
@@ -155,6 +161,7 @@ export class ProductFeedback {
   protected readonly vote = signal(0);
   protected readonly open = signal(false);
   protected readonly needSignIn = signal(false);
+  protected readonly editing = signal(false);
 
   protected readonly stars = signal(0);
   protected readonly name = signal(this.storedName());
@@ -224,6 +231,7 @@ export class ProductFeedback {
         } catch {
           // Storage can be blocked; the name is simply not remembered.
         }
+        this.editing.set(false);
         this.load(this.productId(), true);
       },
       error: () => {
@@ -233,11 +241,25 @@ export class ProductFeedback {
     });
   }
 
+  protected startEdit(): void {
+    this.error.set('');
+    this.editing.set(true);
+  }
+
+  /** Leaves edit mode and puts the saved review back into the fields. */
+  protected cancelEdit(): void {
+    this.editing.set(false);
+    this.error.set('');
+    this.stars.set(this.mine()?.review?.stars ?? 0);
+    this.comment.set(this.mine()?.review?.comment ?? '');
+  }
+
   protected deleteMine(): void {
     this.api.deleteMyReview(this.productId()).subscribe({
       next: () => {
         this.stars.set(0);
         this.comment.set('');
+        this.editing.set(false);
         this.load(this.productId(), true);
       },
       error: () => this.error.set('feedback.failed'),

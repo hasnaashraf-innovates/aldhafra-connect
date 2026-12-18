@@ -154,6 +154,7 @@ export interface FeedbackView {
 }
 
 export interface MyReview {
+  id: number;
   stars: number;
   comment: string | null;
   displayName: string;
