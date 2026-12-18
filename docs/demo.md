@@ -32,6 +32,7 @@ The Liwa Festival brings many visitors to Al Dhafra. The project shows how those
 3. Save a business with the heart and find it under **Saved**.
 4. Open the **Dashboard** and switch between the time periods.
 5. Optional: choose **Sign in**, create a visitor account (Cognito sends a verification code to your email), save a business, sign out and sign in again: your saved items come back. Owners and the admin see an extra **My account** page.
+6. Signed in, open a business, press 👍 on a product and write a review under **Reviews**. The **Dashboard** lists the three most liked products.
 
 ## Honest notes
 

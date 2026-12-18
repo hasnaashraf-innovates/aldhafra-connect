@@ -10,7 +10,7 @@
 
 > This document records the selected technology choices and architecture. Parts of it describe the **planned** design, so the table below shows what is built today. The README describes what works from a visitor's point of view.
 
-### Implementation status (17 December 2026)
+### Implementation status (18 December 2026)
 
 | Area | Status |
 |---|---|
@@ -18,8 +18,9 @@
 | PostgreSQL on Neon (production database with real, consented listings; separate development database with labelled test data) | Built |
 | Cloudinary images and one short video | Built |
 | Website (Angular): home, business list and profile, gallery, Saved, Liwa Festival page, QR pages, pilot dashboard, English and Arabic | Built and deployed on Cloudflare Pages |
-| xUnit tests (126) | Built |
+| xUnit tests (144) | Built |
 | Sign-in with Amazon Cognito: visitor, business-owner and admin roles, owner account page, admin panel to link owners, saved items that follow a signed-in visitor, first-visit welcome card | Built and deployed (section 6) |
+| Product likes and dislikes, reviews, most liked products on the dashboard, owner and admin figures, Sign in with Google, Privacy and Terms pages | Built and deployed (section 6) |
 | Admin screens to create and edit businesses | **Not built.** Businesses are added by the project owner with the importer command. |
 | GitHub Actions workflow (`ci-cd.yml`) and automated deployment | **Not built.** Builds and deployments are started by hand. Section 7 describes the planned pipeline. |
 | Business self-registration, owner editing of their own profile, reviews | **Not built.** Planned as future work. |
@@ -134,14 +135,16 @@ No other consent-management features are planned for the MVP.
 | | |
 |---|---|
 | **Guests** | **No login needed.** Browsing and contacting businesses have no barriers. A first-visit welcome card offers *Sign in* or *Continue as guest*; the guest choice is kept in the browser for 30 days. |
-| **Identity provider** | An **Amazon Cognito user pool** (sign-in by email, self-registration with email verification, password reset). The website uses Cognito's hosted sign-in page with the **authorization code flow and PKCE** (`oidc-client-ts`); the site and API never see a password. |
+| **Identity provider** | An **Amazon Cognito user pool** (sign-in by email, self-registration with email verification, password reset), with **Google** as an additional federated sign-in method. The website uses Cognito's hosted sign-in page with the **authorization code flow and PKCE** (`oidc-client-ts`); the site and API never see a password. |
 | **API check** | ASP.NET Core JWT bearer validation of the Cognito **ID token** only: issuer, audience (the app client), lifetime and `token_use = id` are checked, and access tokens are refused. Authentication is switched on only when `AUTH__AUTHORITY` and `AUTH__CLIENTID` are set; without them the account endpoints do not exist (404) and the public API is unchanged. |
 | **Roles** | **Admin:** the Cognito group `Admin`. **Business owner:** not a Cognito group. The admin links a verified email address to one business in the `BusinessOwners` table, and the owner endpoints use that link. **Visitor:** any other signed-in, email-verified user. |
 | **Endpoints** | `GET /api/me`; `GET /api/owner/stats` (own business only); `GET/PUT/DELETE /api/me/saved`; admin: `GET /api/admin/businesses`, `GET/POST /api/admin/owners`, `DELETE /api/admin/owners/{id}`. 401 without a valid token, 403 for the wrong role or an unverified email. |
-| **Stored data** | `BusinessOwners` (email, business) and `SavedItems` (email, business, optional product). Emails are stored lower-case and are not exposed publicly. |
+| **Likes and reviews** | `GET /api/products/{id}/feedback` (public: like count and reviews, no dislike figure) and `GET /api/stats/top-liked` (public: top three). Signed in: `PUT /api/me/products/{id}/vote` (1, -1 or 0), `PUT` and `DELETE /api/me/products/{id}/review`, `GET /api/me/products/{id}/feedback`. `GET /api/owner/feedback` returns likes, dislikes and reviews per product for the owner's own business, or for every product to the admin. `DELETE /api/admin/reviews/{id}` lets the admin remove a review. |
+| **Stored data** | `BusinessOwners` (email, business), `SavedItems` (email, business, optional product), `ProductVotes` (email, product, +1 or -1; one per person per product) and `ProductReviews` (email, product, stars, comment, display name; one per person per product). Emails are stored lower-case and are never returned by the API. |
+| **Google users** | A Google sign-in is a separate Cognito user from a password sign-in with the same email. Saved items, owner links, votes and reviews follow the verified email, so they are shared; the `Admin` group belongs to the Cognito user, so an admin who also signs in with Google needs that Google user added to the group. |
 | **Saved items** | A guest's list stays in the browser. On sign-in the browser list is merged with the account list, which is then kept on the server; on sign-out the browser list is cleared. |
 | **Pilot limits** | Cognito's default email sender allows a limited number of verification emails per day, which is enough for a small pilot. Businesses are still created by the project owner; owners are linked by the admin. |
-| **Later** | Business self-registration and self-service editing, admin screens to create and edit businesses, reviews from signed-in verified visitors, visitor account deletion |
+| **Later** | Business self-registration and self-service editing, admin screens to create and edit businesses, review moderation (approval before publication), visitor account deletion |
 
 ## 7. Hosting and deployment
 
