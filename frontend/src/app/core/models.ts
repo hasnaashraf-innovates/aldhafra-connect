@@ -163,6 +163,8 @@ export interface MyReview {
 export interface MyFeedback {
   vote: number;
   review: MyReview | null;
+  /** The name this account used in its most recent review, to pre-fill the form. Null if it has none. */
+  suggestedName: string | null;
 }
 
 export interface TopLikedProduct {

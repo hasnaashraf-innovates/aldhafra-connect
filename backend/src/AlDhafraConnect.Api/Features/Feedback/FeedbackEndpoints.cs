@@ -12,7 +12,8 @@ public sealed record FeedbackView(int Likes, int ReviewCount, double? AverageSta
 
 public sealed record MyReview(int Id, int Stars, string? Comment, string DisplayName);
 
-public sealed record MyFeedback(int Vote, MyReview? Review);
+/// <summary>My vote and review on one product, and the name I used in my most recent review (on any product), to pre-fill the form.</summary>
+public sealed record MyFeedback(int Vote, MyReview? Review, string? SuggestedName);
 
 public sealed record VoteRequest(int Value);
 
@@ -116,7 +117,12 @@ public static class FeedbackEndpoints
         var review = await db.ProductReviews.AsNoTracking()
             .Where(r => r.ProductId == id && r.Email == email)
             .Select(r => new MyReview(r.Id, r.Stars, r.Comment, r.DisplayName)).FirstOrDefaultAsync(ct);
-        return Results.Ok(new MyFeedback(vote ?? 0, review));
+        // The name this account used last time, from its own reviews only, so it never leaks to another account.
+        var suggested = await db.ProductReviews.AsNoTracking()
+            .Where(r => r.Email == email)
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+            .Select(r => r.DisplayName).FirstOrDefaultAsync(ct);
+        return Results.Ok(new MyFeedback(vote ?? 0, review, suggested));
     }
 
     private static async Task<IResult> PutVote(int id, VoteRequest request, HttpContext http, AppDbContext db, CancellationToken ct)
@@ -144,7 +150,7 @@ public static class FeedbackEndpoints
         }
 
         await db.SaveChangesAsync(ct);
-        return Results.Ok(new MyFeedback(request.Value, null));
+        return Results.Ok(new MyFeedback(request.Value, null, null));
     }
 
     private static async Task<IResult> PutReview(int id, ReviewRequest request, HttpContext http, AppDbContext db, CancellationToken ct)

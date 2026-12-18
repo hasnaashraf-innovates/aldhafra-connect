@@ -109,6 +109,26 @@ public class FeedbackEndpointTests : IClassFixture<AccountApiFactory>
     }
 
     [Fact]
+    public async Task The_suggested_name_comes_only_from_my_own_earlier_reviews()
+    {
+        var s = await SeedAsync();
+
+        // A brand new account has no earlier review, so nothing is suggested.
+        var fresh = await (await Send(HttpMethod.Get, $"/api/me/products/{s.ProductB}/feedback", "fresh@example.com")).Content.ReadFromJsonAsync<MyFeedback>();
+        Assert.Null(fresh!.SuggestedName);
+
+        // After reviewing one product, another product's form is pre-filled with that name.
+        await Send(HttpMethod.Put, $"/api/me/products/{s.ProductA}/review", "sam@example.com", body: new ReviewRequest(5, "nice", "Sam"));
+        var other = await (await Send(HttpMethod.Get, $"/api/me/products/{s.ProductB}/feedback", "sam@example.com")).Content.ReadFromJsonAsync<MyFeedback>();
+        Assert.Equal("Sam", other!.SuggestedName);
+        Assert.Null(other.Review);
+
+        // Someone else on the same product does not get Sam's name.
+        var stranger = await (await Send(HttpMethod.Get, $"/api/me/products/{s.ProductB}/feedback", "lee@example.com")).Content.ReadFromJsonAsync<MyFeedback>();
+        Assert.Null(stranger!.SuggestedName);
+    }
+
+    [Fact]
     public async Task A_review_is_published_straight_away_without_showing_the_email()
     {
         var s = await SeedAsync();

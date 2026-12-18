@@ -5,8 +5,6 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { FeedbackView, MyFeedback } from '../core/models';
 
-const NAME_KEY = 'aldhafra.reviewName';
-
 /**
  * Likes and reviews under one product. Anyone sees the like count and the reviews. Liking, disliking and
  * reviewing need a signed-in visitor, so a person cannot vote many times. Dislike counts are never shown here:
@@ -70,7 +68,7 @@ const NAME_KEY = 'aldhafra.reviewName';
         }
 
         @if (auth.enabled) {
-          @if (auth.isSignedIn() && (!mine()?.review || editing())) {
+          @if (auth.isSignedIn() && (editing() || writing())) {
             <form class="form" (submit)="submit($event)">
               <h4>{{ (mine()?.review ? 'feedback.editYours' : 'feedback.writeYours') | translate }}</h4>
               <div class="pick" role="group" [attr.aria-label]="'feedback.rating' | translate">
@@ -95,11 +93,13 @@ const NAME_KEY = 'aldhafra.reviewName';
                 <button type="submit" class="post" [disabled]="busy()">
                   {{ (mine()?.review ? 'feedback.update' : 'feedback.post') | translate }}
                 </button>
-                @if (mine()?.review) {
-                  <button type="button" class="link" (click)="cancelEdit()">{{ 'feedback.cancel' | translate }}</button>
-                }
+                <button type="button" class="link" (click)="cancelForm()">{{ 'feedback.cancel' | translate }}</button>
               </div>
             </form>
+          } @else if (auth.isSignedIn() && !mine()?.review) {
+            <p class="write">
+              <button type="button" class="link" (click)="startWrite()">{{ 'feedback.writeLink' | translate }}</button>
+            </p>
           } @else if (!auth.isSignedIn()) {
             <p class="hint">
               {{ 'feedback.signInToReview' | translate }}
@@ -129,6 +129,7 @@ const NAME_KEY = 'aldhafra.reviewName';
     .avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; color: #fff; font-weight: 700; }
     .review-body { min-inline-size: 0; }
     .review-body p { margin: 0; }
+    .write { margin: 10px 0 0; }
     .actions { display: flex; align-items: center; gap: 8px; margin-block-start: 4px !important; }
     .sep { color: var(--mat-sys-outline); }
     .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
@@ -165,9 +166,10 @@ export class ProductFeedback {
   protected readonly open = signal(false);
   protected readonly needSignIn = signal(false);
   protected readonly editing = signal(false);
+  protected readonly writing = signal(false);
 
   protected readonly stars = signal(0);
-  protected readonly name = signal(this.storedName());
+  protected readonly name = signal('');
   protected readonly comment = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -195,9 +197,16 @@ export class ProductFeedback {
   private applyMine(m: MyFeedback | null): void {
     this.mine.set(m);
     this.vote.set(m?.vote ?? 0);
+    // Do not overwrite what someone is typing when a like or a reload refreshes the data.
+    if (!this.editing() && !this.writing()) this.resetFields();
+  }
+
+  /** Fields start from this account's own review, or empty. The name starts from this account's last name, never another account's. */
+  private resetFields(): void {
+    const m = this.mine();
     this.stars.set(m?.review?.stars ?? 0);
     this.comment.set(m?.review?.comment ?? '');
-    if (m?.review) this.name.set(m.review.displayName);
+    this.name.set(m?.review?.displayName ?? m?.suggestedName ?? '');
   }
 
   protected cast(value: number): void {
@@ -229,12 +238,8 @@ export class ProductFeedback {
     this.api.saveReview(this.productId(), this.stars(), this.comment(), this.name()).subscribe({
       next: () => {
         this.busy.set(false);
-        try {
-          localStorage.setItem(NAME_KEY, this.name().trim());
-        } catch {
-          // Storage can be blocked; the name is simply not remembered.
-        }
         this.editing.set(false);
+        this.writing.set(false);
         this.load(this.productId(), true);
       },
       error: () => {
@@ -249,20 +254,25 @@ export class ProductFeedback {
     this.editing.set(true);
   }
 
-  /** Leaves edit mode and puts the saved review back into the fields. */
-  protected cancelEdit(): void {
-    this.editing.set(false);
+  protected startWrite(): void {
     this.error.set('');
-    this.stars.set(this.mine()?.review?.stars ?? 0);
-    this.comment.set(this.mine()?.review?.comment ?? '');
+    this.resetFields();
+    this.writing.set(true);
+  }
+
+  /** Closes the form and puts the saved values (or empty fields) back. */
+  protected cancelForm(): void {
+    this.editing.set(false);
+    this.writing.set(false);
+    this.error.set('');
+    this.resetFields();
   }
 
   protected deleteMine(): void {
     this.api.deleteMyReview(this.productId()).subscribe({
       next: () => {
-        this.stars.set(0);
-        this.comment.set('');
         this.editing.set(false);
+        this.writing.set(false);
         this.load(this.productId(), true);
       },
       error: () => this.error.set('feedback.failed'),
@@ -287,13 +297,5 @@ export class ProductFeedback {
     let hash = 0;
     for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
     return palette[hash % palette.length];
-  }
-
-  private storedName(): string {
-    try {
-      return localStorage.getItem(NAME_KEY) ?? '';
-    } catch {
-      return '';
-    }
   }
 }
