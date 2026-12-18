@@ -59,6 +59,7 @@ const NAME_KEY = 'aldhafra.reviewName';
               @if (mine()?.review?.id === r.id) {
                 <p class="actions">
                   <button type="button" class="link" (click)="startEdit()">{{ 'feedback.editMine' | translate }}</button>
+                  <span class="sep" aria-hidden="true">/</span>
                   <button type="button" class="link danger" (click)="deleteMine()">{{ 'feedback.deleteMine' | translate }}</button>
                 </p>
               } @else if (auth.isAdmin()) {
@@ -127,7 +128,8 @@ const NAME_KEY = 'aldhafra.reviewName';
     .avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; color: #fff; font-weight: 700; }
     .review-body { min-inline-size: 0; }
     .review-body p { margin: 0; }
-    .actions { display: flex; gap: 14px; margin-block-start: 4px !important; }
+    .actions { display: flex; align-items: center; gap: 8px; margin-block-start: 4px !important; }
+    .sep { color: var(--mat-sys-outline); }
     .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
     .verified { font-size: 0.75rem; color: #0f6a6d; }
     .stars { color: #c98512; }

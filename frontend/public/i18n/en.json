@@ -250,10 +250,10 @@
     "publicNote": "Your name, rating and comment are shown to everyone. Your email is never shown.",
     "post": "Post review",
     "update": "Update review",
-    "deleteMine": "Delete my review",
+    "deleteMine": "Delete",
     "pickStars": "Choose a rating from 1 to 5 stars.",
     "failed": "Something went wrong. Please check the name and try again.",
-    "editMine": "Edit my review",
+    "editMine": "Edit",
     "cancel": "Cancel"
   }
 }
