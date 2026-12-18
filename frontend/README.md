@@ -24,8 +24,8 @@ The output is in `dist/frontend/browser`. It includes a `_redirects` file so tha
 ## Layout
 
 - `src/app/core`: API, language, saved-items, source-tracking, enquiry, sign-in (`auth.service.ts`, token interceptor, route guard) and welcome-card services.
-- `src/app/shared`: business card, photo gallery, heart button, loading and welcome-card components.
-- `src/app/features`: home, businesses, events (the Liwa Festival page), saved, account (owner stats and the admin panel), dashboard and poster (printable QR pages).
+- `src/app/shared`: business card, photo gallery, heart button, product likes and reviews (`product-feedback.ts`), welcome card, loading, and a small helper that levels card rows (`equal-rows.directive.ts`).
+- `src/app/features`: home, businesses, events (the Liwa Festival page), saved, account (owner stats, likes table and the admin panel), dashboard (including the most liked products), poster (printable QR pages), privacy and terms.
 - `public/i18n`: `en.json` and `ar.json` text.
 
 ## Tests

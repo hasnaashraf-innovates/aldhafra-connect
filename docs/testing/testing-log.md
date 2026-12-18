@@ -1,6 +1,6 @@
 # Testing log: Al Dhafra Connect (Milestone 3)
 
-This is a demo and small pilot. Testers used the live site, https://aldhafra-connect.pages.dev, on their own phone or computer. No login is needed to browse and contact businesses. These sessions took place before sign-in was added, so they cover browsing, contact and Saved as a guest. Roles are listed instead of full names.
+This is a demo and small pilot. Testers used the live site, https://aldhafra-connect.pages.dev, on their own phone or computer. No login is needed to browse and contact businesses. These sessions took place before sign-in, likes and reviews were added, so they cover browsing, contact and Saved as a guest. Sign-in (password and Google), likes and reviews have been tested by the project owner and by automated tests, not yet by outside testers. Roles are listed instead of full names.
 
 ## How a session works
 1. The tester opens the link on their own device.

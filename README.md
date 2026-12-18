@@ -265,6 +265,8 @@ aldhafra-connect/
 │   ├── src/AlDhafraConnect.Api/       # ASP.NET Core 10 API
 │   │   ├── Program.cs                 # startup, CORS, database, OpenAPI and Swagger UI (Development)
 │   │   ├── Features/Health/           # /health and /health/db
+│   │   ├── Features/Accounts/         # Cognito token check, roles, owner and admin endpoints, saved list
+│   │   ├── Features/Feedback/         # product likes and dislikes, reviews, most liked products, owner and admin figures
 │   │   ├── Features/Businesses/       # list, filters, search and detail
 │   │   ├── Features/ContactClicks/    # tracked contact link (WhatsApp or Instagram)
 │   │   ├── Features/Events/           # event page (the Liwa Festival pilot page)
@@ -279,9 +281,9 @@ aldhafra-connect/
     └── src/
         ├── environments/              # API address per environment
         └── app/
-            ├── core/                  # API, language, saved, source and enquiry services
-            ├── shared/                # business card, gallery, heart button, loading
-            └── features/              # home, businesses, events, saved, dashboard, poster (QR pages)
+            ├── core/                  # API, language, saved, source, enquiry, sign-in and welcome-card services
+            ├── shared/                # business card, gallery, heart button, product likes and reviews, welcome card, loading
+            └── features/              # home, businesses, events, saved, account, dashboard, poster (QR pages), privacy, terms
 ```
 
 ---
