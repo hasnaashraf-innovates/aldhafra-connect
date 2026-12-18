@@ -13,9 +13,9 @@ const REMEMBER_DAYS = 30;
  */
 @Injectable({ providedIn: 'root' })
 export class WelcomeService {
-  /** Pages never covered by the card: printable QR pages and the privacy notice. */
+  /** Pages never covered by the card: printable QR pages and the privacy notice and terms. */
   private static exempt(path: string): boolean {
-    return path.startsWith('/poster/') || path.startsWith('/privacy');
+    return path.startsWith('/poster/') || path.startsWith('/privacy') || path.startsWith('/terms');
   }
 
   private readonly auth = inject(AuthService);

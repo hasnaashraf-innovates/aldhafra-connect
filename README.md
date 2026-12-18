@@ -126,6 +126,7 @@ The working core is a mobile-first website that a visitor can use without an acc
 - **Business owners** see a private *My account* page with the contact counts for their own business only. Owners are linked to their business by the project owner (the admin) using the owner's verified email address.
 - **Admin** (the project owner) has an admin panel on *My account* to link or unlink an owner's email address and a business.
 - Passwords are typed only on Cognito's own sign-in page; this site and its API never see them.
+- **Privacy and Terms pages** (`/privacy`, `/terms`, English and Arabic, linked from the footer) say in plain words what the site records and the pilot's terms of use.
 
 **Pilot dashboard (`/dashboard`, public):**
 - Contact taps for **All time, Last 7 days and Today** (today means since midnight UAE time), by channel (WhatsApp or Instagram), business, product, how the visitor arrived, and day.

@@ -80,7 +80,8 @@
   },
   "footer": {
     "text": "Al Dhafra Connect is a demo project. Contact clicks are counted to show how people use the site.",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "event": {
     "back": "Home",
@@ -207,5 +208,18 @@
     "contactTitle": "Questions and removal",
     "contactText": "To ask a question or to have your account data removed, write to hasnaashrafs2026@gmail.com.",
     "back": "Back to home"
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "Al Dhafra Connect is a demo project and small pilot, not a commercial service. By using it you agree to these short terms.",
+    "whatTitle": "What this site is",
+    "whatText": "The site helps visitors discover small local businesses in Al Dhafra. Information about a business is shared with its owner's consent and may change or be out of date.",
+    "contactTitle": "Contacting businesses",
+    "contactText": "Contact buttons open WhatsApp or Instagram so that you can talk to a business directly. Any conversation, order or payment is between you and the business. This site does not sell anything, does not take payments and does not guarantee any business, product or price.",
+    "accountsTitle": "Accounts",
+    "accountsText": "Signing in is optional. Please use your own email address and keep your account details to yourself. The site is a pilot, so it may be changed, paused or removed at any time.",
+    "useTitle": "Using the site fairly",
+    "useText": "Please do not misuse the site, try to break it, or use it to bother the businesses listed here.",
+    "privacyLink": "Privacy"
   }
 }
