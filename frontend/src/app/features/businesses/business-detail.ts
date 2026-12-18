@@ -63,8 +63,8 @@ import { ProductFeedback } from '../../shared/product-feedback';
                         <img class="product-photo" [src]="p.images[0]" [alt]="p.name" loading="lazy" />
                       }
                       <div class="product-body">
-                        <h3>{{ p.name }}</h3>
-                        <p class="text small">{{ p.description }}</p>
+                        <h3 class="product-name" [attr.title]="p.name">{{ p.name }}</h3>
+                        <p class="text small product-desc" [attr.title]="p.description">{{ p.description }}</p>
                         <div class="tags">
                           @if (p.priceFrom !== null) {
                             <span class="price">{{ p.priceFrom }} AED</span>
@@ -290,11 +290,33 @@ import { ProductFeedback } from '../../shared/product-feedback';
       flex: 1;
       padding: 14px 16px 16px;
     }
+    /* Every card gets the same room for name, description and tags, so the like, review and Ask rows line up. Long text ends in … and the full text shows on hover. */
+    .product-name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      line-height: 1.3;
+      min-block-size: 2.6em;
+      margin-block: 0 6px;
+    }
+    .product-desc {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+      line-height: 1.5;
+      min-block-size: 4.5em;
+      margin-block: 0 8px;
+    }
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-block: 2px 12px;
+      margin-block: 2px 4px;
+      min-block-size: 26px;
     }
     .price {
       font-weight: 700;

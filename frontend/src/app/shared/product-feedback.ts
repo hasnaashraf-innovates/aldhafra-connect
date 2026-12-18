@@ -111,13 +111,14 @@ const NAME_KEY = 'aldhafra.reviewName';
     }
   `,
   styles: `
-    :host { display: block; margin-block-start: 10px; }
+    :host { display: block; margin-block: 10px 14px; }
     .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .vote, .toggle {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
       border: 1px solid var(--mat-sys-outline-variant); background: var(--mat-sys-surface); color: inherit; font: inherit; font-size: 0.9rem;
     }
     .vote.on { background: #fff1d6; border-color: #9a4a1c; }
+    .toggle { flex: 1 1 100%; justify-content: center; }
     .count { font-weight: 600; }
     .hint { margin: 8px 0 0; font-size: 0.9rem; color: var(--mat-sys-on-surface-variant); }
     .link { border: 0; padding: 0; background: none; font: inherit; color: #9a4a1c; text-decoration: underline; cursor: pointer; }
