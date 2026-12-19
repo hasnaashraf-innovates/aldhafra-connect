@@ -42,4 +42,4 @@ The Liwa Festival brings many visitors to Al Dhafra. The project shows how those
 
 ## Who tested it
 
-Three real people outside the project have used the live site, and their findings led to fixes. On 19 December all three tested the updated site again and reported that it works well; one of them also signed up with Google successfully. The sessions, with roles only, are in the [testing log](testing/testing-log.md). Likes and reviews were tested by the project owner and by automated tests.
+Three real people outside the project have used the live site, and their findings led to fixes. On 19 December all three tested the updated site again and reported that it works well; one of them also signed up with Google, liked an item and wrote a review. The sessions, with roles only, are in the [testing log](testing/testing-log.md). Likes and reviews were also tested by the project owner and by automated tests.
