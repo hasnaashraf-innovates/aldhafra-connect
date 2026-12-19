@@ -9,7 +9,7 @@
 
 **Live demo:** https://aldhafra-connect.pages.dev (the Liwa Festival page is at `/events/liwa-festival`)
 
-**Demo videos:** [browser walkthrough](https://youtu.be/SZWe1u4W5q0) · [phone walkthrough](https://youtu.be/6UKyxnJyEW0) · [demo page](docs/demo.md)
+**Demo videos:** [website demo, with sign-in, admin, likes and reviews](https://youtu.be/W8SDe1u3pic) · [mobile demo, with QR scan](https://youtu.be/aMGX6QP8tJw) · [earlier browser walkthrough](https://youtu.be/SZWe1u4W5q0) · [earlier phone walkthrough](https://youtu.be/6UKyxnJyEW0) · [demo page](docs/demo.md)
 
 > **Hackathon demo and small pilot.** Al Dhafra Connect is built as a hackathon demonstration and a small pilot with local businesses. It is not a production-ready commercial service.
 

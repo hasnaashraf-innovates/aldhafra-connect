@@ -9,13 +9,17 @@ This page collects the ways to see Al Dhafra Connect working. It is a hackathon 
 | **Live website** | https://aldhafra-connect.pages.dev |
 | **Liwa Festival page** | https://aldhafra-connect.pages.dev/events/liwa-festival |
 | **Pilot dashboard** | https://aldhafra-connect.pages.dev/dashboard |
-| **Video: browser walkthrough** | https://youtu.be/SZWe1u4W5q0 |
-| **Video: phone walkthrough** | https://youtu.be/6UKyxnJyEW0 |
+| **Video: website demo** (business sign-up, admin linking, visitor likes and reviews, owner view) | https://youtu.be/W8SDe1u3pic |
+| **Video: mobile demo** (QR code scan, contact, sign-in, likes and reviews) | https://youtu.be/aMGX6QP8tJw |
+| Earlier video: browser walkthrough (before sign-in was added) | https://youtu.be/SZWe1u4W5q0 |
+| Earlier video: phone walkthrough (before sign-in was added) | https://youtu.be/6UKyxnJyEW0 |
 | **Testing log (real testers)** | [docs/testing/testing-log.md](testing/testing-log.md) |
 
 No account or install is needed to browse and contact businesses; a first-visit card offers *Sign in* or *Continue as guest*. The first request after a quiet period can take a little longer while the service wakes up.
 
 ## What the videos show
+
+The two newest videos are the website demo, which follows a business owner, the admin and a visitor, and the mobile demo, which starts from scanning a festival QR code. The earlier two videos show the first version of the site.
 
 The Liwa Festival brings many visitors to Al Dhafra. The project shows how those visitors can discover small local businesses and contact them directly.
 
