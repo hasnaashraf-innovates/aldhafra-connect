@@ -94,8 +94,17 @@ interface Period {
               <ul class="listed">
                 @for (n of f.qrByBusiness; track n.name) {
                   <li>
-                    <span>{{ n.name }}</span>
-                    <strong>{{ n.count }}</strong>
+                    @if (slugs()[n.name]; as slug) {
+                      <a [routerLink]="['/businesses', slug]">
+                        <span>{{ n.name }}</span>
+                        <strong>{{ n.count }}</strong>
+                      </a>
+                    } @else {
+                      <span class="plain">
+                        <span>{{ n.name }}</span>
+                        <strong>{{ n.count }}</strong>
+                      </span>
+                    }
                   </li>
                 }
               </ul>
@@ -360,7 +369,8 @@ interface Period {
       font: var(--mat-sys-title-small);
       color: #fff;
     }
-    .listed li {
+    .listed li a,
+    .listed li .plain {
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -370,6 +380,15 @@ interface Period {
       color: var(--dh-teal-deep);
       font: var(--mat-sys-label-large);
       font-weight: 600;
+    }
+    .listed li a {
+      text-decoration: none;
+      transition: transform 0.15s;
+    }
+    .listed li a:hover,
+    .listed li a:focus-visible {
+      transform: translateY(-2px);
+      text-decoration: underline;
     }
     .listed li strong {
       min-inline-size: 26px;
@@ -501,10 +520,12 @@ export class Dashboard {
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly topLiked = signal<TopLikedProduct[]>([]);
+  protected readonly slugs = signal<Record<string, string>>({});
   private readonly language = inject(LanguageService);
 
   constructor() {
     this.load();
+    this.api.festivalBusinessSlugs().subscribe({ next: (s) => this.slugs.set(s), error: () => this.slugs.set({}) });
     this.api.topLiked().subscribe({ next: (t) => this.topLiked.set(t), error: () => this.topLiked.set([]) });
   }
 

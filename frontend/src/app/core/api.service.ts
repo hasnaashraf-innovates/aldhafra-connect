@@ -49,6 +49,13 @@ export class ApiService {
     });
   }
 
+  /** The festival's businesses with English names, to match the names the pilot figures use. */
+  festivalBusinessSlugs(): Observable<Record<string, string>> {
+    return this.http
+      .get<EventDetail>(`${this.base}/api/events/liwa-festival`, { params: new HttpParams().set('lang', 'en') })
+      .pipe(map((e) => Object.fromEntries(e.businesses.map((b) => [b.name, b.slug]))));
+  }
+
   /** Aggregated contact counts for the pilot dashboard. */
   stats(days: number | null, today = false): Observable<PilotStats> {
     let params = new HttpParams();
