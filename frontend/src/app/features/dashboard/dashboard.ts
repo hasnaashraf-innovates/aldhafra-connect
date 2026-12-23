@@ -257,10 +257,12 @@ interface Period {
       font: var(--mat-sys-body-small);
       line-height: 1.45;
     }
+    /* Plain figures with thin dividers, no boxes or shadows, so they do not look like buttons. */
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-block: 16px;
+      border-block: 1px solid var(--mat-sys-outline-variant);
     }
     .on-site {
       margin: 10px 0 0;
@@ -270,17 +272,14 @@ interface Period {
     .kpi {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--mat-sys-surface-container-lowest);
-      border: 1px solid var(--mat-sys-outline-variant);
-      box-shadow: var(--dh-shadow);
+      gap: 6px;
+      padding-inline: 14px;
     }
-    .kpi.accent {
-      background: linear-gradient(135deg, #b4592a, var(--mat-sys-primary));
-      border-color: transparent;
-      color: #fff;
+    .kpi + .kpi {
+      border-inline-start: 1px solid var(--mat-sys-outline-variant);
+    }
+    .kpi.accent .kpi-num {
+      color: var(--mat-sys-primary);
     }
     .kpi-num {
       font: var(--mat-sys-headline-large);
@@ -322,16 +321,18 @@ interface Period {
     }
     .liwa-kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-block: 14px;
+      border-block: 1px solid rgba(255, 255, 255, 0.25);
     }
     .liwa-kpis > div {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.12);
+      gap: 6px;
+      padding-inline: 14px;
+    }
+    .liwa-kpis > div + div {
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.25);
     }
     .liwa-num {
       font: var(--mat-sys-headline-medium);
