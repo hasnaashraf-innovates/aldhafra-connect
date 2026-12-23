@@ -5,7 +5,7 @@
 **Competition:** Tatweer Hackathon – Al Dhafra
 **Track:** Community: *"From visitors to opportunity"*
 **Participation:** Individual entry
-**Status:** 🟢 Working demo and small pilot, live. The website and the API are deployed, four real Al Dhannah businesses are listed with their owners' consent, and three real people have tested it in two rounds (see [Testing](#testing)).
+**Status:** 🟢 Working demo and small pilot, live. The website and the API are deployed, four real Al Dhannah businesses are listed with their owners' consent, and four real people have tested it (see [Testing](#testing)).
 
 **Live demo:** https://aldhafra-connect.pages.dev (the Liwa Festival page is at `/events/liwa-festival`)
 
@@ -230,7 +230,7 @@ Sign-in is described in [docs/architecture.md](docs/architecture.md). The automa
 | ✅ Done | Sign-in with Amazon Cognito: visitor, business-owner and admin roles, owner account page, admin panel to link owners, saved items that follow a signed-in visitor, first-visit welcome card (live) |
 | ✅ Done | Product likes and dislikes, reviews with a chosen display name, the three most liked products on the dashboard, owner and admin likes table, Privacy and Terms pages, Sign in with Google (live) |
 | ✅ Done | 144 automated backend tests, including checks on real signed tokens (wrong issuer, wrong app, expired, forged and wrong-type tokens are refused) |
-| ✅ Done | Two rounds of testing sessions with three real people ([testing log](docs/testing/testing-log.md)) |
+| ✅ Done | Testing sessions with four real people, three of them in two rounds ([testing log](docs/testing/testing-log.md)) |
 | ⏳ Pending | Native-speaker review of the Arabic text |
 | ⏳ Pending | Admin screens to create and edit businesses, and the automated build and deployment pipeline (see [Future Work](#future-work)) |
 
