@@ -257,11 +257,14 @@ interface Period {
       font: var(--mat-sys-body-small);
       line-height: 1.45;
     }
-    /* Compact figures: number beside label, grouped together. No boxes, so they do not look like buttons. */
+    /* One panel with three equal columns and thin dividers, so the figures do not look like buttons. */
     .kpis {
-      display: flex;
-      flex-wrap: wrap;
-      row-gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-block: 16px;
+      border-radius: 16px;
+      background: var(--mat-sys-surface-container-lowest);
+      border: 1px solid var(--mat-sys-outline-variant);
     }
     .on-site {
       margin: 10px 0 0;
@@ -270,12 +273,9 @@ interface Period {
     }
     .kpi {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
-      padding-inline: 20px;
-    }
-    .kpi:first-child {
-      padding-inline-start: 0;
+      flex-direction: column;
+      gap: 6px;
+      padding-inline: 18px;
     }
     .kpi + .kpi {
       border-inline-start: 1px solid var(--mat-sys-outline-variant);
@@ -322,18 +322,17 @@ interface Period {
       color: #e3f4f3;
     }
     .liwa-kpis {
-      display: flex;
-      flex-wrap: wrap;
-      row-gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-block: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
     }
     .liwa-kpis > div {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
-      padding-inline: 20px;
-    }
-    .liwa-kpis > div:first-child {
-      padding-inline-start: 0;
+      flex-direction: column;
+      gap: 6px;
+      padding-inline: 16px;
     }
     .liwa-kpis > div + div {
       border-inline-start: 1px solid rgba(255, 255, 255, 0.25);
@@ -355,21 +354,6 @@ interface Period {
       margin: 16px 0 0;
       padding: 0;
       list-style: none;
-    }
-    /* On phones the figures share three columns, number above label. */
-    @media (max-width: 700px) {
-      .kpis,
-      .liwa-kpis {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .kpi,
-      .liwa-kpis > div {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        padding-inline: 12px;
-      }
     }
     .liwa-sub {
       margin: 20px 0 0;
