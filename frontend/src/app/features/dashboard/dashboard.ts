@@ -344,11 +344,12 @@ interface Period {
       line-height: 1.35;
       color: #d9efee;
     }
+    /* A plain two-column list, not pills, so the names do not look like buttons. */
     .listed {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      column-gap: 24px;
+      margin: 10px 0 0;
       padding: 0;
       list-style: none;
     }
@@ -358,23 +359,17 @@ interface Period {
       color: #fff;
     }
     .listed li {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 4px 6px 4px 12px;
-      border-radius: 999px;
-      background: #fff;
-      color: var(--dh-teal-deep);
+      padding-block: 7px;
+      border-block-end: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
       font: var(--mat-sys-label-large);
-      font-weight: 600;
     }
     .listed li strong {
-      min-inline-size: 26px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--dh-teal-deep);
-      color: #fff;
-      text-align: center;
+      font-weight: 700;
     }
     .liwa-link {
       display: inline-block;
