@@ -116,6 +116,7 @@ The working core is a mobile-first website that a visitor can use without an acc
 - **Browse and search:** filter by category and area (categories are alphabetical, with "Other" last), and search text across businesses and products.
 - **Direct contact:** a button opens the business's **WhatsApp** chat, or its **Instagram** chat when it has no WhatsApp number. On phones the link opens in the same tab, so it works in Safari on iPhone.
 - **Product enquiries:** "Ask about this" on a product starts a WhatsApp message that **names the product** and carries a link to a small preview page with the product's photo. Instagram cannot pre-fill text, so the message is copied for the visitor to paste into the chat.
+- **Share with a friend:** each business page has a button that opens the phone's share menu (or copies the link on a computer), so a visitor can pass a business on to someone else. Nothing about the visitor is recorded.
 - **Saved (heart):** save businesses and products. A guest's saved items stay on the visitor's own device. A signed-in visitor's saved items are stored against their account, so they follow the visitor to another phone.
 - **Owner words, with permission:** a short "What I offer" note on a business page, and an *Owner voices* section on the dashboard with owners' comments and a short video. Each is shown only with the owner's approval.
 - **English and Arabic:** a language switch with right-to-left layout (see [Language Support](#language-support)).
