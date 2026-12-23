@@ -95,7 +95,7 @@ interface Period {
                 @for (n of f.qrByBusiness; track n.name) {
                   <li>
                     @if (slugs()[n.name]; as slug) {
-                      <a [routerLink]="['/businesses', slug]">
+                      <a [routerLink]="['/businesses', slug]" [state]="{ from: 'dashboard' }">
                         <span>{{ n.name }}</span>
                         <strong>{{ n.count }}</strong>
                       </a>

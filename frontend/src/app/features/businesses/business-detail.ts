@@ -19,7 +19,7 @@ import { ProductFeedback } from '../../shared/product-feedback';
   imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback, EqualRows],
   template: `
     <div class="page">
-      <a class="back" routerLink="/businesses">← {{ 'detail.back' | translate }}</a>
+      <a class="back" [routerLink]="cameFromDashboard ? '/dashboard' : '/businesses'">← {{ (cameFromDashboard ? 'nav.dashboard' : 'detail.back') | translate }}</a>
 
       @if (loading()) {
         <app-loading />
@@ -359,6 +359,9 @@ import { ProductFeedback } from '../../shared/product-feedback';
 })
 
 export class BusinessDetailPage {
+  /** Set by the dashboard's business pills, so the back link returns there. */
+  protected readonly cameFromDashboard = history.state?.from === 'dashboard';
+
   protected readonly api = inject(ApiService);
   protected readonly enquiry = inject(EnquiryService);
   private readonly route = inject(ActivatedRoute);
