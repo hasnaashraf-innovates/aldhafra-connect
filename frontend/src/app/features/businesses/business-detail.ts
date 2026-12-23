@@ -13,10 +13,11 @@ import { HeartButton } from '../../shared/heart-button';
 import { Loading } from '../../shared/loading';
 import { EqualRows } from '../../shared/equal-rows.directive';
 import { ProductFeedback } from '../../shared/product-feedback';
+import { ShareButton } from '../../shared/share-button';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback, EqualRows],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, Loading, HeartButton, OwnerOffer, Gallery, ProductFeedback, EqualRows, ShareButton],
   template: `
     <div class="page">
       <a class="back" [routerLink]="cameFromDashboard ? '/dashboard' : '/businesses'">← {{ (cameFromDashboard ? 'nav.dashboard' : 'detail.back') | translate }}</a>
@@ -125,6 +126,8 @@ import { ProductFeedback } from '../../shared/product-feedback';
               } @else {
                 <p class="note">{{ 'detail.contactUnavailable' | translate }}</p>
               }
+
+              <app-share-button [name]="b.name" [slug]="b.slug" />
 
               <app-owner-offer [slug]="b.slug" />
             </div>

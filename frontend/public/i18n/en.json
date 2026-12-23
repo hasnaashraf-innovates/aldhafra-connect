@@ -256,5 +256,11 @@
     "editMine": "Edit",
     "cancel": "Cancel",
     "writeLink": "Write a review"
+  },
+  "share": {
+    "button": "Share with a friend",
+    "message": "Take a look at {{name}} on Al Dhafra Connect:",
+    "copied": "Link copied. Paste it into a message to your friend.",
+    "failed": "Copy this link to share it:"
   }
 }
